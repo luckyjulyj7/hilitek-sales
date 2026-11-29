@@ -49,10 +49,10 @@ import StaffChat from "./StaffChat.jsx";
 import GameProductEditor from "./GameProductEditor.jsx";
 import PasteDescPanel from "./admin/PasteDescPanel.jsx";
 import QuickSale from "./admin/QuickSale.jsx";
-import TodayPanel, { ZaloLink } from "./admin/TodayPanel.jsx";
+import TodayPanel, { ZaloLink, QuickTiles } from "./admin/TodayPanel.jsx";
 import { buildPOHTML, buildSupplierDebtHTML } from "./admin/poPrint.js";
 import QuickFill, { suggestSeo } from "./admin/QuickFill.jsx";
-import { useShortcuts, ShortcutHelp } from "./admin/Shortcuts.jsx";
+import { useShortcuts, ShortcutHelp, useQuickEvent, QuickAddMenu } from "./admin/Shortcuts.jsx";
 import { normalizeChanh, ChanhFields, ChanhLine, chanhLabelRows, buildChanhSlipHTML, hasChanh } from "./admin/ChanhSlip.jsx";
 import { DocList, SumStrip, Pill, DocLink, NewTabLink } from "./admin/DocList.jsx";
 import { StartGuide, ProductScreensNote, DueNotice, ViewModeToggle, SimpleStockList, RowAction, usePref, MoreFields, ReadyChecklist } from "./admin/AdminHelpers.jsx";
@@ -2841,6 +2841,14 @@ function Dashboard({ products, orders, goToOrdersFilter, purchaseOrders, isAdmin
 
   return (
     <div>
+      <QuickTiles onGo={(t) => onGo && onGo(t)} items={[
+        { label: "Bán nhanh", hint: "Bán tại quầy · B", icon: ShoppingCart, tab: "orders", event: "hili:quick-sale", tone: "gold" },
+        { label: "Tạo đơn hàng", hint: "Giao hàng, công nợ · N", icon: Package, tab: "orders", event: "hili:new-order", tone: "ink" },
+        ...(isAdmin ? [{ label: "Nhập hàng", hint: "Phiếu nhập mới", icon: ArrowDownToLine, tab: "purchase", event: "hili:new-po", tone: "green" }] : []),
+        { label: "Thêm khách", hint: "Khách hàng mới", icon: Users, tab: "customers", event: "hili:new-customer", tone: "violet" },
+        ...(isAdmin ? [{ label: "Đăng web", hint: "Sản phẩm lên hilipc.vn", icon: Globe, tab: "website", tone: "blue" },
+          { label: "Báo cáo", hint: "Doanh thu, lợi nhuận", icon: BarChart3, tab: "reports", tone: "amber" }] : []),
+      ]} />
       <TodayPanel orders={orders} customers={customers || []} purchaseOrders={isAdmin ? purchaseOrders : []} calc={{ orderCalc, orderDueInfo, poNetTotal, poDueInfo }}
         onOpenOrder={onOpenOrder} onOpenPO={onOpenPO} goOrders={() => goToOrdersFilter && goToOrdersFilter("pending")} goPurchase={() => onGo && onGo("purchase")} />
       {/* Kết quả kinh doanh trong ngày */}
@@ -3444,6 +3452,7 @@ function ProductsInventory({ products, setProducts, purchaseOrders, orders, addL
   };
 
   const openNew = () => { setForm({ code: "", name: "", unit: UNITS[0], category: "", brand: "", hasSeries: false, isService: false, retailPrice: "", wholesalePrice: "", costPrice: "", openingQty: 0, minStockLevel: 5, weight: "", length: "", width: "", height: "", sku: nextSKU(products), vat: "VAT10", barcode: "", supplierId: "", warrantyMonths: 0, image: null, images: [], web: normalizeWeb(null), hasVariants: false, variantAttr1Name: "Màu sắc", variantAttr1Values: [], variantAttr2Enabled: false, variantAttr2Name: "Kích cỡ", variantAttr2Values: [] }); setEditing({}); };
+  useQuickEvent("hili:new-product", () => openNew());
   // Chưa có "Ảnh chính" riêng thì tự điền tạm ảnh đầu tiên đã đăng ở "Sản phẩm web" vào bản nháp —
   // chỉ là điền sẵn, vẫn phải bấm Lưu mới thật sự ghi vào sản phẩm (giữ đúng nguyên tắc "sửa nháp,
   // Lưu mới ghi thật" của form này).
@@ -5607,6 +5616,7 @@ function PurchaseOrders({ goToProduct, goToSupplier, purchaseOrders, setPurchase
   };
 
   const openNew = () => { setForm({ supplier: "", supplierId: "", branch: BRANCHES[0], createdBy: currentUser.fullName, paymentMethod: "credit", creditDays: 30, invoiceNo: "", notes: "", tags: [], items: [] }); setCreating(true); };
+  useQuickEvent("hili:new-po", () => openNew());
 
   // Tạo nhanh sản phẩm ngay trong lúc tạo/sửa đơn nhập hàng — chỉ cần Mã SP, Tên SP, Giá nhập, các
   // thông tin còn lại (nhóm hàng, nhãn hiệu, giá lẻ...) để trống, bổ sung sau (sẽ tự hiện cảnh báo
@@ -5813,7 +5823,7 @@ function PurchaseOrders({ goToProduct, goToSupplier, purchaseOrders, setPurchase
         </div>
       </div>
 
-      <POListView pagedPOs={pagedPOs} purchaseOrders={purchaseOrders} products={products} onOpen={openView} onReceive={confirmReceive} />
+      <POListView pagedPOs={pagedPOs} purchaseOrders={purchaseOrders} products={products} onOpen={openView} onReceive={confirmReceive} onSupplier={goToSupplier} />
       <DocPager page={poSafePage} total={sortedPOs.length} unit="đơn nhập" onPage={setPoPage} />
 
       {/* Modal tạo đơn mới */}
@@ -6156,6 +6166,7 @@ function Suppliers({ suppliers, setSuppliers, purchaseOrders, addLog, goToDoc, n
   );
 
   const openNew = () => { setForm({ code: nextSupplierCode(suppliers), name: "", taxCode: "", address: "", contactPerson: "", phone: "", email: "", paymentTerm: "cash", creditDays: 30 }); setEditing({}); };
+  useQuickEvent("hili:new-supplier", () => openNew());
   const openEdit = (s) => { setForm({ ...s }); setEditing(s); };
   const submit = () => {
     if (!form.name) return;
@@ -8572,6 +8583,7 @@ function Customers({ setOrders, customers, setCustomers, orders, products, curre
   };
 
   const openNew = () => { setForm({ code: nextCustomerCode(customers), name: "", phone: "", contactPerson: "", email: "", taxCode: "", province: "", ward: "", addressDetail: "", note: "", group: "retail", representativeName: "", representativeTitle: "", assignedTo: isAdmin ? "" : currentUser.fullName }); setEditing({}); };
+  useQuickEvent("hili:new-customer", () => openNew());
   const openEdit = (c) => { setForm({ ...c }); setEditing(c); };
   const submit = () => {
     if (!form.name) return;
@@ -8910,7 +8922,7 @@ function Customers({ setOrders, customers, setCustomers, orders, products, curre
         empty="Không có khách hàng nào."
         cols={[
           { key: "cus", label: "Khách hàng", w: "minmax(0,1fr)", cell: (c) => <><span className="nm wrap" title={c.name}>{c.name}</span><small>{c.code}{c.taxCode ? ` · MST ${c.taxCode}` : ""}</small></> },
-          { key: "ct", label: "Liên hệ", w: "160px", cell: (c) => <><span className="nm">{c.phone || "—"}</span><small>{(isAdmin ? c.assignedTo && `Phụ trách: ${c.assignedTo}` : "") || c.contactPerson || ""}</small></> },
+          { key: "ct", label: "Liên hệ", w: "190px", cell: (c) => <><span className="flex items-center gap-2"><span className="nm">{c.phone || "—"}</span>{c.phone && <ZaloLink phone={c.phone} />}</span><small>{(isAdmin ? c.assignedTo && `Phụ trách: ${c.assignedTo}` : "") || c.contactPerson || ""}</small></> },
           { key: "grp", label: "Nhóm", w: "112px", cell: (c) => <Pill tone={c.group === "retail" ? "gray" : "ink"} fx>{(CUSTOMER_GROUPS.find((x) => x.id === c.group) || CUSTOMER_GROUPS[0]).label}</Pill> },
           { key: "debt", label: "Công nợ", w: "128px", align: "right", cell: (c) => { const st = customerStats(c.id); return st.debt > 0 ? <><span className="money due">{vnd(st.debt)}</span><small>{c.creditDays ? `Hạn ${c.creditDays} ngày` : "Trả ngay"}</small></> : <small className="ok">Không nợ</small>; } },
           { key: "spent", label: "Đã mua", w: "136px", align: "right", cell: (c) => { const st = customerStats(c.id); return <><span className="money">{vnd(st.totalSpent)}</span><small>{st.orderCount} đơn</small></>; } },
@@ -8988,6 +9000,7 @@ function Customers({ setOrders, customers, setCustomers, orders, products, curre
               <span className="text-xs px-2 py-1 rounded-md" style={{ background: PAPER, color: TEXT }}>{g.label}</span>
               <span className="text-sm" style={{ color: TEXT, opacity: 0.6 }}>{viewingCustomer.code}</span>
               {viewingCustomer.phone && <a href={"tel:" + viewingCustomer.phone.replace(/\s/g, "")} className="text-sm font-semibold" style={{ color: INK }}>{viewingCustomer.phone}</a>}
+              {viewingCustomer.phone && <ZaloLink phone={viewingCustomer.phone} />}
               <div className="flex-1" />
               <button onClick={() => exportCustomerHistory(viewingCustomer)} className="text-sm px-3 py-1.5 rounded-md border flex items-center gap-1.5" style={{ borderColor: LINE, color: TEXT }}><FileSpreadsheet size={14} /> Xuất Excel</button>
               {isAdmin && (
@@ -10662,6 +10675,7 @@ function Quotations({ quotations, setQuotations, orders, setOrders, products, se
 
   const expiryFromDays = (days) => { const d = new Date(); d.setDate(d.getDate() + (Number(days) || 7)); return d.toISOString(); };
 
+  useQuickEvent("hili:new-quote", () => openNew());
   const openNew = () => {
     setForm({
       customerId: "", customerName: "", customerPhone: "", branch: BRANCHES[0], seller: currentUser.fullName,
@@ -11075,7 +11089,7 @@ const InvoicePill = ({ o }) => o.status === "cancelled" ? <span className="dl-pi
   : o.invoiceStatus === "issued" ? <span className="dl-pill fx p-green" title={o.invoiceNo ? "Số hoá đơn " + o.invoiceNo : "Đã xuất hoá đơn"}>{o.invoiceNo ? `HĐ ${o.invoiceNo}` : "Đã xuất"}</span>
   : <span className="dl-pill fx p-gray">Chưa xuất</span>;
 function OrderListView({ pagedOrders, orders, customers, products, selectedIds, toggleSelect, toggleSelectAll, pageAllSelected, currentUser,
-  filterStatus, setFilterStatus, filterUnpaidOnly, setFilterUnpaidOnly, filterInvoice, setFilterInvoice, onOpen, onDelete }) {
+  filterStatus, setFilterStatus, filterUnpaidOnly, setFilterUnpaidOnly, filterInvoice, setFilterInvoice, onOpen, onDelete, onCustomer }) {
   const live = orders.filter((o) => o.status !== "cancelled");
   const sum = (list) => list.reduce((n, o) => n + orderCalc(o).payable, 0);
   const pend = live.filter((o) => o.status === "pending"), ship = live.filter((o) => o.status === "shipping");
@@ -11096,7 +11110,7 @@ function OrderListView({ pagedOrders, orders, customers, products, selectedIds, 
         empty="Không có đơn hàng nào."
         cols={[
           { key: "doc", label: "Đơn hàng", w: "96px", cell: (o) => <><DocLink href={"?don=" + o.id} onOpen={() => onOpen(o)}>{o.code}</DocLink><small>{shortDateTime(o.createdAt)}</small></> },
-          { key: "cust", label: "Khách hàng", w: "minmax(0,1fr)", cell: (o) => { const c = custOf(o); return <><span className="nm wrap" title={c?.name || ""}>{c?.name || "Khách lẻ"}</span><small>{[c?.phone, o.channel === "online" ? "Online" : "Tại cửa hàng"].filter(Boolean).join(" · ")}</small></>; } },
+          { key: "cust", label: "Khách hàng", w: "minmax(0,1fr)", cell: (o) => { const c = custOf(o); return <>{c && onCustomer ? <button type="button" className="nm wrap dl-peek" title={"Xem nhanh " + c.name} onClick={() => onCustomer(c.id)}>{c.name}</button> : <span className="nm wrap" title={c?.name || ""}>{c?.name || "Khách lẻ"}</span>}<small>{[c?.phone, o.channel === "online" ? "Online" : "Tại cửa hàng"].filter(Boolean).join(" · ")}</small></>; } },
           { key: "st", label: "Giao hàng", w: "118px", cell: (o) => <><Pill tone={ORDER_TONE[o.status]} fx>{STATUSES.find((x) => x.id === o.status)?.label}</Pill><OrderFlags o={o} products={products} /></> },
           { key: "inv", label: "Hoá đơn", w: "96px", cell: (o) => <InvoicePill o={o} /> },
           { key: "money", label: "Tổng tiền", w: "118px", align: "right", cell: (o) => <span className="money">{vnd(orderCalc(o).payable)}</span> },
@@ -11113,7 +11127,7 @@ function OrderListView({ pagedOrders, orders, customers, products, selectedIds, 
     </>
   );
 }
-function POListView({ pagedPOs, purchaseOrders, products, onOpen, onReceive }) {
+function POListView({ pagedPOs, purchaseOrders, products, onOpen, onReceive, onSupplier }) {
   const pend = purchaseOrders.filter((p) => p.status === "pending"), unpaid = purchaseOrders.filter((p) => !p.paid);
   const tot = (list, f = poNetTotal) => list.reduce((n, p) => n + f(p), 0);
   const month = new Date().toISOString().slice(0, 7), mine = purchaseOrders.filter((p) => (p.createdAt || "").slice(0, 7) === month);
@@ -11130,7 +11144,7 @@ function POListView({ pagedPOs, purchaseOrders, products, onOpen, onReceive }) {
       <DocList rows={pagedPOs} rowKey={(p) => p.id} onOpen={onOpen} empty="Chưa có phiếu nhập nào."
         cols={[
           { key: "doc", label: "Phiếu nhập", w: "112px", cell: (po) => <><DocLink href={"?po=" + po.id} onOpen={() => onOpen(po)}>{po.code}</DocLink><small>{shortDateTime(po.createdAt)}</small></> },
-          { key: "sup", label: "Nhà cung cấp", w: "minmax(0,1fr)", cell: (po) => <><span className="nm wrap">{(po.supplier || "—").replace(/^NCC\d+ - /, "")}</span><small>{po.invoiceNo ? `HĐ ${po.invoiceNo}` : "Chưa có số hoá đơn"}{po.createdBy ? ` · ${po.createdBy}` : ""}</small></> },
+          { key: "sup", label: "Nhà cung cấp", w: "minmax(0,1fr)", cell: (po) => <>{po.supplierId && onSupplier ? <button type="button" className="nm wrap dl-peek" title="Xem nhanh nhà cung cấp" onClick={() => onSupplier(po.supplierId)}>{(po.supplier || "—").replace(/^NCC\d+ - /, "")}</button> : <span className="nm wrap">{(po.supplier || "—").replace(/^NCC\d+ - /, "")}</span>}<small>{po.invoiceNo ? `HĐ ${po.invoiceNo}` : "Chưa có số hoá đơn"}{po.createdBy ? ` · ${po.createdBy}` : ""}</small></> },
           { key: "st", label: "Nhập kho", w: "132px", cell: (po) => { const n = owedSeries(po); return <><Pill tone={po.status === "received" ? "green" : "amber"} fx>{po.status === "received" ? "Đã nhập kho" : "Chờ hàng về"}</Pill>{(n > 0 || (po.returns || []).length > 0) && <small className="dl-flags">{n > 0 && <b style={{ color: BRASS }}>Thiếu {n} series</b>}{(po.returns || []).length > 0 && <b style={{ color: RUST }}>Có trả hàng</b>}</small>}</>; } },
           { key: "pay", label: "Thanh toán", w: "136px", cell: (po) => <span className={"dl-pill fx " + (po.paid || poNetTotal(po) <= 0 ? "p-green" : "p-red")}>{po.paid || poNetTotal(po) <= 0 ? "Đã thanh toán" : "Chưa thanh toán"}</span> },
           { key: "money", label: "Giá trị", w: "132px", align: "right", cell: (po) => <span className="money">{vnd(poNetTotal(po))}</span> },
@@ -11938,7 +11952,7 @@ function Orders({ goToCustomer, goToProduct, orders, setOrders, products, setPro
 
       <OrderListView {...{ pagedOrders, orders, customers, products, selectedIds, toggleSelect, toggleSelectAll, pageAllSelected, currentUser,
         filterStatus, setFilterStatus, filterUnpaidOnly, setFilterUnpaidOnly, filterInvoice, setFilterInvoice }}
-        onOpen={(o) => { setViewingId(o.id); setPayInput(""); }} onDelete={setDeletingOrder} />
+        onOpen={(o) => { setViewingId(o.id); setPayInput(""); }} onDelete={setDeletingOrder} onCustomer={goToCustomer} />
       <DocPager page={orderSafePage} total={visible.length} unit="đơn hàng" onPage={setOrderPage} />
       {selectedIds.size > 0 && (
         <div className="dl-bulk" role="toolbar" aria-label="Thao tác với các đơn đã chọn">
@@ -12266,7 +12280,7 @@ function Orders({ goToCustomer, goToProduct, orders, setOrders, products, setPro
                 {cust && goToCustomer
                   ? <button type="button" onClick={() => goToCustomer(cust.id)} className="block text-left text-sm font-semibold hover:underline" style={{ color: BLUE }}>{cust.name}</button>
                   : <p className="text-sm font-semibold" style={{ color: TEXT }}>{cust?.name || "Khách lẻ"}</p>}
-                {cust?.phone && <a href={"tel:" + cust.phone.replace(/\s/g, "")} className="block text-xs mt-0.5" style={{ color: "#4B5563" }}>{cust.phone}</a>}
+                {cust?.phone && <span className="flex items-center gap-2 mt-1"><a href={"tel:" + cust.phone.replace(/\s/g, "")} className="text-xs" style={{ color: "#4B5563" }}>{cust.phone}</a><ZaloLink phone={cust.phone} /></span>}
                 {viewingOrder.shippingAddress && (viewingOrder.shippingAddress.addressDetail || viewingOrder.shippingAddress.province || viewingOrder.shippingAddress.ward) && (
                   <p className="text-xs mt-1" style={{ color: TEXT, opacity: 0.7 }}>
                     {viewingOrder.shippingAddress.recipientName && viewingOrder.shippingAddress.recipientName !== cust?.name ? `${viewingOrder.shippingAddress.recipientName} · ` : ""}{viewingOrder.shippingAddress.recipientPhone ? `${viewingOrder.shippingAddress.recipientPhone} · ` : ""}
@@ -16776,6 +16790,16 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
             <Package size={13} /> Sửa trong kho
           </button>
         )}
+        {w.published && (
+          <a href={`/san-pham/${effSlug}`} target="_blank" rel="noopener" title="Mở trang sản phẩm trên hilipc.vn (bản đã lưu)"
+            className="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: BLUE, background: "#fff" }}>
+            <Globe size={13} /> Xem trên web ↗
+          </a>
+        )}
+        <a href={`/quanlybanhang?webproduct=${p.id}`} target="_blank" rel="noopener" title="Mở trang sửa này ở tab mới"
+          className="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}>
+          ↗ Tab mới
+        </a>
         <CopyWebInfoButton product={p} products={products} setWeb={setWeb} />
         <button onClick={doDiscard} disabled={!dirty} className="text-xs px-3 py-1.5 rounded-md border disabled:opacity-40" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}>
           Huỷ
@@ -19061,6 +19085,14 @@ export default function SalesManager() {
     { id: "profile", label: "Tài khoản cá nhân", icon: UserCircle }, // mọi vai trò
   ];
   const employeeNames = accounts.filter((a) => a.active).map((a) => a.fullName);
+  // Số việc đang chờ cạnh từng mục ở thanh bên: nhìn là biết mục nào cần xử lý.
+  const navBadges = {
+    orders: orders.filter((o) => o.status === "pending" || (o.status !== "cancelled" && o.approvalStatus === "pending")).length,
+    purchase: currentUser.role === "admin" ? purchaseOrders.filter((p) => p.status === "pending").length : 0,
+    shipping: (shippingTickets || []).filter((t) => t.status === "packing" || t.status === "picked").length,
+    quotes: (quotations || []).filter((q) => q.status === "active" && !quoteExpiryInfo(q).expired).length,
+  };
+  const navBadgeTitle = { orders: "Đơn chờ xử lý hoặc chờ duyệt", purchase: "Phiếu nhập chờ hàng về", shipping: "Phiếu chờ đóng gói, chờ lấy hàng", quotes: "Báo giá còn hiệu lực" };
 
   return (
     <div style={{ background: PAPER, minHeight: "100%", fontFamily: "'Inter', sans-serif", overflowX: "clip" }} className="w-full">
@@ -19250,7 +19282,8 @@ export default function SalesManager() {
                   {items.map((t) => (
                     <button key={t.id} onClick={() => { if (t.id === "website" && tab === "website") setNavTarget({ type: "weblist", at: Date.now() }); setTab(t.id); setNavOpen(false); }} className="flex items-center gap-2.5 px-3 py-2 rounded-md text-sm w-full text-left"
                       style={{ background: tab === t.id ? GOLD : "transparent", color: tab === t.id ? INK : "#E4E7F7", fontWeight: tab === t.id ? 700 : 500 }}>
-                      <t.icon size={17} className="shrink-0" /> {t.label}
+                      <t.icon size={17} className="shrink-0" /> <span className="flex-1 min-w-0">{t.label}</span>
+                      {navBadges[t.id] > 0 && <span className="nav-badge" title={navBadgeTitle[t.id]} style={tab === t.id ? { background: INK, color: "#fff" } : undefined}>{navBadges[t.id]}</span>}
                     </button>
                   ))}
                 </React.Fragment>
@@ -19287,6 +19320,15 @@ export default function SalesManager() {
           <div className="flex items-center justify-between gap-3 mb-3 md:mb-6">
             <button type="button" onClick={() => setNavOpen(true)} aria-label="Mở menu" className="md:hidden w-9 h-9 rounded-md border flex items-center justify-center shrink-0" style={{ borderColor: LINE, background: "#fff", color: TEXT }}><Menu size={18} /></button>
             <h2 style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: TEXT }} className="text-xl md:text-2xl flex-1 min-w-0 truncate">{visibleTabs.find((t) => t.id === tab)?.label || "Bán hàng"}</h2>
+            <QuickAddMenu setTab={setTab} items={[
+              ...(roleTabIds.includes("orders") ? [{ tab: "orders", event: "hili:quick-sale", label: "Bán nhanh", hint: "Bán tại quầy, in hoá đơn", key: "B", icon: ShoppingCart, bg: "#FFF6CC", fg: "#8D6E00" },
+                { tab: "orders", event: "hili:new-order", label: "Tạo đơn hàng", hint: "Đơn giao hàng, công nợ", key: "N", icon: Package, bg: "#EEF0FB", fg: INK }] : []),
+              ...(roleTabIds.includes("quotes") ? [{ tab: "quotes", event: "hili:new-quote", label: "Báo giá", hint: "Gửi báo giá cho khách", icon: FileText, bg: "#E8F0FE", fg: BLUE }] : []),
+              ...(roleTabIds.includes("purchase") ? [{ tab: "purchase", event: "hili:new-po", label: "Phiếu nhập hàng", hint: "Nhập hàng từ nhà cung cấp", icon: ArrowDownToLine, bg: "#E7F6EC", fg: FOREST }] : []),
+              ...(roleTabIds.includes("customers") ? [{ tab: "customers", event: "hili:new-customer", label: "Khách hàng", hint: "Thêm khách mới", icon: Users, bg: "#F3E8FF", fg: "#7C3AED" }] : []),
+              ...(currentUser.role === "admin" ? [{ tab: "products", event: "hili:new-product", label: "Sản phẩm", hint: "Thêm mã hàng vào kho", icon: Package, bg: "#FEF3E2", fg: BRASS },
+                { tab: "suppliers", event: "hili:new-supplier", label: "Nhà cung cấp", hint: "Thêm nhà cung cấp mới", icon: Truck, bg: "#F1F2F4", fg: "#374151" }] : []),
+            ]} />
             <button type="button" onClick={() => window.dispatchEvent(new Event("hili:search"))} className="hidden sm:flex items-center gap-2 text-sm px-3 rounded-md border" style={{ height: 36, width: 300, borderColor: "#D1D5DB", background: "#fff", color: "#6B7280" }}>
               <Search size={15} /> <span className="flex-1 text-left">Tìm đơn, khách, sản phẩm</span> <span className="text-xs px-1.5 rounded" style={{ border: `1px solid ${LINE}` }}>Ctrl K</span>
             </button>

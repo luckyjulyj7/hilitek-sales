@@ -45,3 +45,45 @@ export function ShortcutHelp({ onClose }) {
     </div>
   );
 }
+
+/** Nghe 1 sự kiện "tạo nhanh" (bắn từ nút Tạo nhanh / phím tắt) để mở đúng form của mục đó. */
+export function useQuickEvent(name, fn) {
+  useEffect(() => {
+    const h = () => fn();
+    window.addEventListener(name, h);
+    return () => window.removeEventListener(name, h);
+  });
+}
+
+/** Nút "+ Tạo nhanh" ở đầu mọi trang: mở thẳng form tạo đơn, bán nhanh, nhập hàng, khách, sản phẩm, báo giá. */
+export function QuickAddMenu({ items, setTab }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => { if (!e.target.closest || !e.target.closest(".qa-menu")) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("mousedown", close); window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
+  }, [open]);
+  const run = (it) => { setOpen(false); setTab(it.tab); setTimeout(() => window.dispatchEvent(new Event(it.event)), 80); };
+  return (
+    <div className="qa-menu relative shrink-0">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu"
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold text-white" style={{ background: "#1E2A8A" }}>
+        <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span> <span className="hidden sm:inline">Tạo nhanh</span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-11 z-50 w-64 rounded-xl bg-white p-1.5 shadow-2xl" style={{ border: "1px solid #E5E7EB" }}>
+          {items.map((it) => (
+            <button key={it.event} type="button" role="menuitem" onClick={() => run(it)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm hover:bg-[#EEF0FB]" style={{ color: "#111827" }}>
+              <span className="grid place-items-center w-8 h-8 rounded-lg shrink-0" style={{ background: it.bg, color: it.fg }}><it.icon size={16} /></span>
+              <span className="flex-1 min-w-0"><b className="block font-semibold">{it.label}</b><small className="block text-xs" style={{ color: "#6B7280" }}>{it.hint}</small></span>
+              {it.key && <kbd className="px-1.5 py-0.5 rounded text-[11px] font-semibold" style={{ background: "#F1F2F6", border: "1px solid #D7DBE5", color: "#1E2A8A" }}>{it.key}</kbd>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

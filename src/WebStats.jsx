@@ -58,9 +58,11 @@ function Card({ title, sub, children }) {
 
 function Tile({ label, value, hint }) {
   return (
-    <div className="rounded-lg p-3" style={{ background: "#F5F6FD" }} title={hint}>
-      <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: MUTE }}>{label}</div>
-      <div className="text-2xl font-bold mt-1" style={{ color: INK }}>{value}</div>
+    <div className="relative rounded-xl py-3 pl-4 pr-3" style={{ background: "#fff", border: "1px solid #E5E7EB" }} title={hint}>
+      <span aria-hidden="true" className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r" style={{ background: INK }} />
+      <div className="text-[12.5px] font-semibold" style={{ color: "#4B5563" }}>{label}</div>
+      <div className="text-[22px] font-bold mt-0.5" style={{ color: "#111827", fontVariantNumeric: "tabular-nums" }}>{value}</div>
+      {hint && <div className="text-xs mt-0.5" style={{ color: MUTE }}>{hint}</div>}
     </div>
   );
 }

@@ -91,3 +91,18 @@ export default function TodayPanel({ orders, customers, purchaseOrders, calc, on
     </div>
   );
 }
+
+/** Hàng thao tác nhanh ở đầu Tổng quan: mỗi ô mở thẳng form/mục cần làm. items: [{ label, hint, icon, tab, event?, tone }] */
+export function QuickTiles({ items, onGo }) {
+  const run = (it) => { onGo(it.tab); if (it.event) setTimeout(() => window.dispatchEvent(new Event(it.event)), 80); };
+  return (
+    <div className="qt" role="group" aria-label="Thao tác nhanh">
+      {items.map((it) => (
+        <button key={it.label} type="button" onClick={() => run(it)} className={"t-" + (it.tone || "ink")}>
+          <span className="ic"><it.icon size={18} /></span>
+          <span className="tx"><b>{it.label}</b><small>{it.hint}</small></span>
+        </button>
+      ))}
+    </div>
+  );
+}

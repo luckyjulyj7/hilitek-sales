@@ -23,3 +23,14 @@
 .td-all{display:flex;align-items:center;justify-content:center;gap:4px;height:40px;border:0;border-top:1px solid #F0F1F4;background:#FAFBFD;color:#1E2A8A;font-weight:600;font-size:13.5px;cursor:pointer}
 @media (max-width:900px){.td{grid-template-columns:minmax(0,1fr);gap:10px}}
 @media (max-width:640px){.td-card .ct{font-size:17px}.td-card h3{font-size:14px}}
+/* Thao tác nhanh */
+.qt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.qt button{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 12px;border:1px solid #E5E7EB;border-radius:12px;background:#fff;text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.qt button:hover{border-color:var(--c);box-shadow:0 4px 14px rgba(17,24,39,.07);transform:translateY(-1px)}
+.qt .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--bg);color:var(--c);flex:none}
+.qt .tx{min-width:0}
+.qt b{display:block;font-size:14px;color:#111827;white-space:nowrap}
+.qt small{display:block;font-size:12px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-gold{--c:#8D6E00;--bg:#FFF6CC}.t-green{--c:#15803D;--bg:#E7F6EC}.t-violet{--c:#7C3AED;--bg:#F3E8FF}
+@media (max-width:1439px){.qt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.qt{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.qt button{min-height:54px;padding:8px 10px}.qt small{display:none}}
