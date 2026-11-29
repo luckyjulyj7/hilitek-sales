@@ -15897,6 +15897,23 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
   const webSafePage = Math.min(webPage, webTotalPages);
   const pagedWebGroups = webGroups.slice((webSafePage - 1) * WEB_PAGE_SIZE, webSafePage * WEB_PAGE_SIZE);
 
+  // Chọn nhiều sản phẩm để bật/tắt đăng web cùng lúc. Khoá chọn: id sản phẩm lẻ, hoặc gid của nhóm phiên bản.
+  const [picked, setPicked] = useState(() => new Set());
+  const unitIds = (key) => { const ms = products.filter((x) => x.variantGroupId === key); return ms.length ? ms.map((x) => x.id) : [key]; };
+  const togglePick = (key) => setPicked((prev) => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
+  const pageKeys = pagedWebGroups.map((g) => (g.type === "single" ? g.p.id : g.gid));
+  const pageAllPicked = pageKeys.length > 0 && pageKeys.every((k) => picked.has(k));
+  const togglePickPage = () => setPicked((prev) => { const n = new Set(prev); pageKeys.forEach((k) => (pageAllPicked ? n.delete(k) : n.add(k))); return n; });
+  const bulkPublish = (on) => {
+    const ids = new Set([...picked].flatMap(unitIds));
+    if (!ids.size) return;
+    const targets = products.filter((x) => ids.has(x.id));
+    const missing = on ? targets.filter((x) => webMissing(x).length > 0).length : 0;
+    setProducts((prev) => prev.map((x) => (ids.has(x.id) ? { ...x, web: stampPublish(x, normalizeWeb({ ...normalizeWeb(x.web), published: on })) } : x)));
+    addLog(on ? "Đăng web hàng loạt" : "Ẩn khỏi web hàng loạt", `${ids.size} sản phẩm`);
+    notify(on ? `Đã đăng ${ids.size} sản phẩm lên web.${missing ? ` ${missing} sản phẩm còn thiếu nội dung, nên bổ sung để khách dễ mua.` : ""}` : `Đã ẩn ${ids.size} sản phẩm khỏi web.`);
+    setPicked(new Set());
+  };
   const patch = (id, fn) => setProducts((prev) => prev.map((p) => (p.id === id ? fn(p) : p)));
   // Đóng dấu ngày đăng web lần đầu (publishedAt/publishedBy) khi 1 sản phẩm chuyển từ chưa đăng -> đăng —
   // giữ nguyên nếu đã có mốc trước đó (gỡ rồi đăng lại không tính là "đăng mới").
@@ -16010,7 +16027,7 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
         <table className="hili-rt hili-web w-full text-sm" style={{ minWidth: 760 }}>
           <thead>
             <tr style={{ background: PAPER }}>
-              <th className="text-left px-3 py-2.5 font-medium">Đăng web</th>
+              <th className="text-left px-3 py-2.5 font-medium"><span className="inline-flex items-center gap-3"><input type="checkbox" aria-label="Chọn tất cả trong trang" title="Chọn tất cả trong trang" checked={pageAllPicked} onChange={togglePickPage} style={{ width: 16, height: 16, accentColor: INK }} />Đăng web</span></th>
               <th className="text-left px-3 py-2.5 font-medium">Sản phẩm</th>
               <th className="text-left px-3 py-2.5 font-medium">Nhóm</th>
               <th className="text-right px-3 py-2.5 font-medium">Giá bán (web)</th>
@@ -16028,9 +16045,12 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
                 const vLabel = p.variantAttrs ? Object.values(p.variantAttrs).join(" / ") : "";
                 const on = !!p.web?.published;
                 return (
-                  <tr key={p.id} style={{ borderTop: `1px solid ${LINE}`, background: "#fff" }}>
+                  <tr key={p.id} className={!indent && picked.has(p.id) ? "hw-on" : ""} style={{ borderTop: `1px solid ${LINE}`, background: "#fff" }}>
                     <td className="px-3 py-2.5">
-                      <Switch checked={on} onChange={() => togglePublish(p)} label={on ? "Đang đăng trên web" : "Chưa đăng"} />
+                      <span className="inline-flex items-center gap-3">
+                        {indent ? <span style={{ width: 16 }} /> : <input type="checkbox" aria-label={"Chọn " + p.name} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} style={{ width: 16, height: 16, accentColor: INK }} />}
+                        <Switch checked={on} onChange={() => togglePublish(p)} label={on ? "Đang đăng trên web" : "Chưa đăng"} />
+                      </span>
                     </td>
                     <td className="px-3 py-2.5" style={{ paddingLeft: indent ? 32 : undefined }}>
                       <div className="flex items-center gap-2">
@@ -16088,9 +16108,12 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
                 const stockSum = members.reduce((s, m) => s + productStats(m).closingQty, 0);
                 return (
                   <React.Fragment key={gid}>
-                    <tr style={{ borderTop: `1px solid ${LINE}`, background: "#fff" }}>
+                    <tr className={picked.has(gid) ? "hw-on" : ""} style={{ borderTop: `1px solid ${LINE}`, background: "#fff" }}>
                       <td className="px-3 py-2.5">
-                        <Switch checked={on} onChange={() => togglePublish(rep)} label={on ? "Đang đăng trên web" : "Chưa đăng"} />
+                        <span className="inline-flex items-center gap-3">
+                          <input type="checkbox" aria-label={"Chọn nhóm " + baseVariantName(rep)} checked={picked.has(gid)} onChange={() => togglePick(gid)} style={{ width: 16, height: 16, accentColor: INK }} />
+                          <Switch checked={on} onChange={() => togglePublish(rep)} label={on ? "Đang đăng trên web" : "Chưa đăng"} />
+                        </span>
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-2">
@@ -16137,18 +16160,13 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
           </tbody>
         </table>
       </div>
-      {webGroups.length > 0 && (
-        <div className="flex items-center justify-between mt-2.5 text-xs" style={{ color: TEXT, opacity: 0.7 }}>
-          <span>
-            {(webSafePage - 1) * WEB_PAGE_SIZE + 1}–{Math.min(webSafePage * WEB_PAGE_SIZE, webGroups.length)} / {webGroups.length} sản phẩm
-          </span>
-          <div className="flex items-center gap-1">
-            <button onClick={() => setWebPage((p) => Math.max(1, p - 1))} disabled={webSafePage <= 1}
-              className="px-2 py-1 rounded-md disabled:opacity-30" style={{ border: `1px solid ${LINE}` }}><ChevronLeft size={14} /></button>
-            <span className="px-2">Trang {webSafePage} / {webTotalPages}</span>
-            <button onClick={() => setWebPage((p) => Math.min(webTotalPages, p + 1))} disabled={webSafePage >= webTotalPages}
-              className="px-2 py-1 rounded-md disabled:opacity-30" style={{ border: `1px solid ${LINE}` }}><ChevronRight size={14} /></button>
-          </div>
+      <DocPager page={webSafePage} total={webGroups.length} unit="sản phẩm" onPage={setWebPage} />
+      {picked.size > 0 && (
+        <div className="dl-bulk" role="toolbar" aria-label="Thao tác với các sản phẩm đã chọn">
+          <b>Đã chọn {picked.size} sản phẩm{[...picked].some((k) => unitIds(k).length > 1) ? " (gồm cả phiên bản)" : ""}</b>
+          <button type="button" onClick={() => bulkPublish(true)}><Globe size={15} /> Đăng lên web</button>
+          <button type="button" onClick={() => bulkPublish(false)}><EyeOff size={15} /> Ẩn khỏi web</button>
+          <button type="button" className="x" onClick={() => setPicked(new Set())}>Bỏ chọn</button>
         </div>
       )}
       <p className="text-xs opacity-60 mt-3">Thay đổi tự lưu. Web khách cập nhật khi tải lại trang.</p>
@@ -16757,10 +16775,43 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
   return (
     <div>
       <div data-web-editor ref={stickyHeadRef} className="sticky top-0 z-10 pt-1 pb-3 mb-3 -mt-1" style={{ background: PAPER, borderBottom: `1px solid ${LINE}` }}>
-      <button onClick={handleBack} title="Quay lại danh sách (phím Backspace)" className="mb-2 inline-flex items-center gap-1 min-h-[32px] pl-1.5 pr-3 rounded-md text-sm font-medium hover:bg-black/5" style={{ color: INK }}>
-        <ChevronLeft size={18} /> Danh sách sản phẩm web
-      </button>
-      <div className="flex items-center gap-3 flex-wrap">
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+        <button onClick={handleBack} title="Quay lại danh sách (phím Backspace)" className="inline-flex items-center gap-1 min-h-[32px] pl-1.5 pr-3 rounded-md text-sm font-medium hover:bg-black/5" style={{ color: INK }}>
+          <ChevronLeft size={18} /> Danh sách sản phẩm web
+        </button>
+        <div className="flex items-center gap-2 flex-nowrap sm:flex-wrap sm:justify-end overflow-x-auto w-full sm:w-auto pb-0.5 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+          {goToInventoryProductEdit && (
+            <button
+              onClick={async () => {
+                if (dirty && !await askConfirm("Có thay đổi chưa lưu. Rời khỏi trang sẽ mất các thay đổi này — tiếp tục?")) return;
+                goToInventoryProductEdit(p.id);
+              }}
+              title="Sửa mã VT, giá nhập/bán, tồn kho... của sản phẩm này"
+              className="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}
+            >
+              <Package size={13} /> Sửa trong kho
+            </button>
+          )}
+          {w.published && (
+            <a href={`/san-pham/${effSlug}`} target="_blank" rel="noopener" title="Mở trang sản phẩm trên hilipc.vn (bản đã lưu)"
+              className="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: BLUE, background: "#fff" }}>
+              <Globe size={13} /> Xem trên web ↗
+            </a>
+          )}
+          <a href={`/quanlybanhang?webproduct=${p.id}`} target="_blank" rel="noopener" title="Mở trang sửa này ở tab mới"
+            className="text-xs hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}>
+            ↗ Tab mới
+          </a>
+          <CopyWebInfoButton product={p} products={products} setWeb={setWeb} />
+          <button onClick={doDiscard} disabled={!dirty} className="text-xs px-3 py-1.5 rounded-md border disabled:opacity-40" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}>
+            Huỷ
+          </button>
+          <button onClick={doSave} disabled={!dirty} className="order-first sm:order-none text-sm font-medium px-4 py-2 rounded-md text-white inline-flex items-center gap-1.5 transition" style={{ background: dirty ? INK : "#9CA3AF" }}>
+            {dirty ? <><Save size={15} /> Lưu thay đổi</> : <><Check size={15} /> Đã lưu</>}
+          </button>
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
         {(w.images?.[0] || displayImage(p)) ? (
           <img src={w.images?.[0] || displayImage(p)} alt="" className="w-14 h-14 rounded-lg object-contain bg-white shrink-0" style={{ border: `1px solid ${LINE}` }} />
         ) : (
@@ -16775,36 +16826,6 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
             {dirty && <span className="font-semibold" style={{ color: BRASS }}>● Chưa lưu</span>}
           </div>
         </div>
-        {p.web?.published && <a href={`https://hilipc.vn/san-pham/${effSlug}`} target="_blank" rel="noopener" className="text-xs px-3 py-1.5 rounded-md border" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}>Xem trên web ↗</a>}
-        {goToInventoryProductEdit && (
-          <button
-            onClick={async () => {
-              if (dirty && !await askConfirm("Có thay đổi chưa lưu. Rời khỏi trang sẽ mất các thay đổi này — tiếp tục?")) return;
-              goToInventoryProductEdit(p.id);
-            }}
-            title="Sửa mã VT, giá nhập/bán, tồn kho... của sản phẩm này"
-            className="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}
-          >
-            <Package size={13} /> Sửa trong kho
-          </button>
-        )}
-        {w.published && (
-          <a href={`/san-pham/${effSlug}`} target="_blank" rel="noopener" title="Mở trang sản phẩm trên hilipc.vn (bản đã lưu)"
-            className="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: BLUE, background: "#fff" }}>
-            <Globe size={13} /> Xem trên web ↗
-          </a>
-        )}
-        <a href={`/quanlybanhang?webproduct=${p.id}`} target="_blank" rel="noopener" title="Mở trang sửa này ở tab mới"
-          className="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}>
-          ↗ Tab mới
-        </a>
-        <CopyWebInfoButton product={p} products={products} setWeb={setWeb} />
-        <button onClick={doDiscard} disabled={!dirty} className="text-xs px-3 py-1.5 rounded-md border disabled:opacity-40" style={{ borderColor: LINE, color: TEXT, background: "#fff" }}>
-          Huỷ
-        </button>
-        <button onClick={doSave} disabled={!dirty} className="text-sm font-medium px-4 py-2 rounded-md text-white inline-flex items-center gap-1.5 transition" style={{ background: dirty ? INK : "#9CA3AF" }}>
-          {dirty ? <><Save size={15} /> Lưu thay đổi</> : <><Check size={15} /> Đã lưu</>}
-        </button>
       </div>
 
       {otherEditor && (

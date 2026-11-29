@@ -171,3 +171,4 @@ table.hili-items td .od-row>.min-w-0,table.hili-items td .od-row>span:last-child
 /* Số việc chờ cạnh mục ở thanh bên */
 .nav-badge{min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:11.5px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .zalo{display:inline-grid;place-items:center;height:26px;padding:0 9px;border-radius:7px;background:#0068FF;color:#fff!important;font-size:12px;font-weight:700;text-decoration:none;flex:none}
+table.hili-web>tbody>tr.hw-on{background:#EAEFFF!important}
