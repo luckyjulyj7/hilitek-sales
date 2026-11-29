@@ -50,6 +50,8 @@ import GameProductEditor from "./GameProductEditor.jsx";
 import PasteDescPanel from "./admin/PasteDescPanel.jsx";
 import QuickSale from "./admin/QuickSale.jsx";
 import TodayPanel, { ZaloLink, QuickTiles } from "./admin/TodayPanel.jsx";
+import KpiPanel from "./admin/Kpi.jsx";
+import { VatReport, ChannelReport } from "./admin/ReportExtras.jsx";
 import { buildPOHTML, buildSupplierDebtHTML } from "./admin/poPrint.js";
 import QuickFill, { suggestSeo } from "./admin/QuickFill.jsx";
 import { useShortcuts, ShortcutHelp, useQuickEvent, QuickAddMenu } from "./admin/Shortcuts.jsx";
@@ -2762,7 +2764,7 @@ function MiniStat({ label, value, icon: Icon, accent, onClick }) {
   );
 }
 
-function Dashboard({ products, orders, goToOrdersFilter, purchaseOrders, isAdmin, onGo, customers, onOpenOrder, onOpenPO }) {
+function Dashboard({ products, orders, goToOrdersFilter, purchaseOrders, isAdmin, onGo, customers, onOpenOrder, onOpenPO, plans }) {
   const today = todayISO();
   const isToday = (dateStr) => !!dateStr && localDay(dateStr) === today;
 
@@ -2824,8 +2826,6 @@ function Dashboard({ products, orders, goToOrdersFilter, purchaseOrders, isAdmin
   const todoItems = [
     { label: "Đơn chờ duyệt", count: pendingApproval, color: RUST, go: () => goToOrdersFilter && goToOrdersFilter("approval_pending") },
     { label: "Yêu cầu huỷ, đổi trả", count: pendingRequests, color: RUST, go: () => goToOrdersFilter && goToOrdersFilter("return_request") },
-    { label: "Đơn chờ xử lý", count: pendingProcess, color: BRASS, go: () => goToOrdersFilter && goToOrdersFilter("pending") },
-    { label: "Công nợ NCC sắp đến hạn", count: poDue, color: RUST, go: () => onGo && onGo("suppliers") },
     { label: "Sản phẩm dưới định mức tồn", count: lowStock.length, color: BRASS, go: () => onGo && onGo("products") },
     { label: "Sản phẩm web thiếu nội dung", count: webMissingCount, color: BRASS, go: () => onGo && onGo("website") },
   ].filter((t) => t.count > 0);
@@ -2849,18 +2849,12 @@ function Dashboard({ products, orders, goToOrdersFilter, purchaseOrders, isAdmin
         ...(isAdmin ? [{ label: "Đăng web", hint: "Sản phẩm lên hilipc.vn", icon: Globe, tab: "website", tone: "blue" },
           { label: "Báo cáo", hint: "Doanh thu, lợi nhuận", icon: BarChart3, tab: "reports", tone: "amber" }] : []),
       ]} />
+      {/* Chỉ số kinh doanh: hôm nay, tháng này, lợi nhuận, kế hoạch */}
+      {isAdmin && <KpiPanel orders={orders} products={products} plans={plans || []} onPlans={() => onGo && onGo("plans")}
+        calc={{ orderCalc, planActual: (p) => planActual(p, orders, purchaseOrders || [], products), planEffectiveTarget }}
+        todayCounts={{ newOrders: todayNewOrders, returns: todayReturns, cancelled: todayCancelled }} />}
       <TodayPanel orders={orders} customers={customers || []} purchaseOrders={isAdmin ? purchaseOrders : []} calc={{ orderCalc, orderDueInfo, poNetTotal, poDueInfo }}
         onOpenOrder={onOpenOrder} onOpenPO={onOpenPO} goOrders={() => goToOrdersFilter && goToOrdersFilter("pending")} goPurchase={() => onGo && onGo("purchase")} />
-      {/* Kết quả kinh doanh trong ngày */}
-      <div className="p-5 rounded-md mb-6" style={{ background: "#fff", border: `1px solid ${LINE}` }}>
-        <h4 className="text-base mb-4 font-semibold" style={{ color: TEXT }}>Kết quả kinh doanh trong ngày</h4>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
-          <MiniStat label="Doanh thu" value={vnd(todayRevenue)} icon={Wallet} accent={BLUE} />
-          <MiniStat label="Đơn hàng mới" value={todayNewOrders} icon={Package} accent={FOREST} />
-          <MiniStat label="Đơn trả hàng" value={todayReturns} icon={RotateCcw} accent={BRASS} />
-          <MiniStat label="Đơn huỷ" value={todayCancelled} icon={XCircle} accent={RUST} />
-        </div>
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
       {/* Doanh thu bán hàng theo ngày */}
@@ -14677,11 +14671,15 @@ function Reports({ orders, products, customers, accounts, purchaseOrders, warran
         { id: "debt", label: "Công nợ & Dòng tiền", icon: Wallet, hint: "Ai đang nợ, tiền vào và tiền ra. Bấm tên khách để xem chi tiết." },
         { id: "stock", label: "Tồn kho", icon: Package, hint: "Hàng tồn lâu, vòng quay kho và giá trị tồn. Bấm sản phẩm để xem chi tiết." },
         { id: "quality", label: "Đổi trả & Bảo hành", icon: ShieldCheck, hint: "Sản phẩm bị trả nhiều và tỷ lệ bảo hành." },
+        { id: "channel", label: "Theo kênh bán", icon: ShoppingCart, hint: "Doanh thu, lợi nhuận của bán nhanh, website, online và tại cửa hàng." },
+        { id: "vat", label: "Thuế VAT", icon: FileText, hint: "VAT đầu ra, đầu vào và số phải nộp ước tính theo tháng." },
         { id: "ranking", label: "Xếp hạng nhân viên", icon: Target, hint: "Doanh số theo người bán. Bấm tên để xem chi tiết." },
       ]} />
 
       <BusinessExport orders={orders} products={products} customers={customers} purchaseOrders={purchaseOrders} />
-      {sub === "ranking" ? <SalesRanking orders={orders} products={products} accounts={accounts} /> : (<>
+      {sub === "vat" ? <VatReport orders={orders} purchaseOrders={purchaseOrders} calc={{ orderCalc, vatPercent }} />
+        : sub === "channel" ? <ChannelReport orders={orders} products={products} calc={{ orderCalc }} />
+        : sub === "ranking" ? <SalesRanking orders={orders} products={products} accounts={accounts} /> : (<>
       {sub === "overview" && (<>
       {(() => {
         const now = new Date();
@@ -19338,7 +19336,7 @@ export default function SalesManager() {
             purchaseOrders={currentUser.role === "admin" ? purchaseOrders : []} suppliers={currentUser.role === "admin" ? suppliers : []}
             onPick={(r) => peek(r.type, r.id)} />
           <AppErrorBoundary key={tab}>
-            {tab === "dashboard" && <Dashboard products={products} orders={orders} goToOrdersFilter={goToOrdersFilter} purchaseOrders={purchaseOrders} isAdmin={currentUser.role === "admin"} onGo={setTab} customers={customers}
+            {tab === "dashboard" && <Dashboard products={products} orders={orders} goToOrdersFilter={goToOrdersFilter} purchaseOrders={purchaseOrders} isAdmin={currentUser.role === "admin"} onGo={setTab} customers={customers} plans={plans}
               onOpenOrder={(id) => { setTab("orders"); setNavTarget({ type: "order", id }); }} onOpenPO={(id) => { setTab("purchase"); setNavTarget({ type: "po", id }); }} />}
             {tab === "products" && roleTabIds.includes("products") && <ProductsSection products={products} setProducts={setProducts} purchaseOrders={purchaseOrders} setPurchaseOrders={setPurchaseOrders} suppliers={suppliers} setSuppliers={setSuppliers} categories={categories} setCategories={setCategories} brands={brands} setBrands={setBrands} stocktakes={stocktakes} setStocktakes={setStocktakes} warrantyTickets={warrantyTickets} setWarrantyTickets={setWarrantyTickets} repairTickets={repairTickets} setRepairTickets={setRepairTickets} helpdeskTickets={helpdeskTickets} setHelpdeskTickets={setHelpdeskTickets} orders={orders} setOrders={setOrders} customers={customers} setCustomers={setCustomers} employeeNames={employeeNames} currentUser={currentUser} addLog={addLog} navTarget={tab === "products" ? navTarget : null} onFocusHandled={() => setNavTarget(null)} goToDoc={goToDoc} goToSupplier={goToSupplier} goToWebProduct={goToWebProduct} webConfig={webConfig} />}
             {tab === "purchase" && roleTabIds.includes("purchase") && <PurchaseOrders goToProduct={goToProduct} goToSupplier={goToSupplier} purchaseOrders={purchaseOrders} setPurchaseOrders={setPurchaseOrders} products={products} setProducts={setProducts} suppliers={suppliers} setSuppliers={setSuppliers} brands={brands} employeeNames={employeeNames} addLog={addLog} focusPOId={navTarget?.type === "po" ? navTarget.id : null} onFocusHandled={() => setNavTarget(null)} currentUser={currentUser} />}
@@ -19350,7 +19348,7 @@ export default function SalesManager() {
             {tab === "plans" && roleTabIds.includes("plans") && <Plans plans={plans} setPlans={setPlans} orders={orders} purchaseOrders={purchaseOrders} products={products} employeeNames={employeeNames} />}
             {tab === "reports" && roleTabIds.includes("reports") && <Reports onOpen={peek} orders={orders} products={products} customers={customers} accounts={accounts} purchaseOrders={purchaseOrders} warrantyTickets={warrantyTickets} employeeNames={employeeNames} goToOrdersDateRange={goToOrdersDateRange} goToProductsDateRange={goToProductsDateRange} />}
             {tab === "website" && currentUser.role === "admin" && <WebsiteSection products={products} setProducts={setProducts} suppliers={suppliers} orders={orders} webConfig={webConfig} setWebConfig={setWebConfig} categories={categories} brands={brands} currentUser={currentUser} addLog={addLog} onOpenOrder={(id) => { setTab("orders"); setNavTarget({ type: "order", id }); }} navTarget={tab === "website" ? navTarget : null} onFocusHandled={() => setNavTarget(null)} goToInventoryProductEdit={goToInventoryProductEdit} />}
-            {tab === "webstats" && currentUser.role === "admin" && <WebStats customers={customers} />}
+            {tab === "webstats" && currentUser.role === "admin" && <WebStats customers={customers} orders={orders} />}
             {tab === "activity" && (currentUser.isOwner || currentUser.perms?.viewActivityLog) && <ActivityLog log={activityLog} accounts={accounts} />}
             {tab === "accounts" && currentUser.isOwner && <Accounts accounts={accounts} setAccounts={setAccounts} currentUser={currentUser} addLog={addLog} onResetTestData={resetTestData} onDownloadBackup={downloadBackup} onRestoreBackup={restoreBackup} onKickAccount={kickAccount} />}
             {tab === "profile" && <MyProfile currentUser={currentUser} setAccounts={setAccounts} addLog={addLog} />}

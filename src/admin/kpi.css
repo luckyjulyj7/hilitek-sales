@@ -1,0 +1,20 @@
+/* Chỉ số kinh doanh ở Tổng quan */
+.kp{margin-bottom:16px;font-variant-numeric:tabular-nums}
+.kp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kp-t{display:flex;flex-direction:column;gap:3px;min-width:0;padding:14px 16px;border:1px solid #E5E7EB;border-radius:12px;background:#fff}
+.kp-t .l{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#4B5563}
+.kp-t>b{font-size:24px;font-weight:800;letter-spacing:-.02em;color:#111827;line-height:1.2}
+.kp-t small{font-size:12px;color:#6B7280}
+.kp-d{display:inline-flex;align-items:center;gap:4px;width:fit-content;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:600}
+.kp-d.u{background:#E7F6EC;color:#15803D}.kp-d.d{background:#FDECEC;color:#C62828}.kp-d.n{background:#F1F2F4;color:#4B5563}
+.kp-plan button{margin-top:8px;width:fit-content;height:32px;padding:0 12px;border:1px solid #1E2A8A;border-radius:8px;background:#fff;color:#1E2A8A;font-weight:600;font-size:13px;cursor:pointer}
+.kp-bar{margin-top:6px}
+.kp-bar .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#374151}
+.kp-bar .t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp-bar .t b{color:#15803D}.kp-bar .t b.late{color:#B45309}
+.kp-bar .track{position:relative;height:8px;margin:4px 0 2px;border-radius:999px;background:#EEF0F4;overflow:visible}
+.kp-bar .track i{display:block;height:100%;border-radius:999px;background:#15803D}
+.kp-bar .track i.late{background:#D97706}
+.kp-bar .track em{position:absolute;top:-3px;width:2px;height:14px;background:#1E2A8A;opacity:.5}
+@media (max-width:1100px){.kp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.kp-tiles{gap:8px}.kp-t{padding:10px 12px}.kp-t>b{font-size:18px}}

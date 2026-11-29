@@ -67,7 +67,7 @@ function Tile({ label, value, hint }) {
   );
 }
 
-export default function WebStats({ customers = [] }) {
+export default function WebStats({ customers = [], orders = [] }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -166,17 +166,24 @@ export default function WebStats({ customers = [] }) {
   const per100 = total.visits ? ((total.clicks / total.visits) * 100).toFixed(1) : "0";
   const topPage = Math.max(1, ...pages.map((p) => p.v));
   const srcTotal = (data.refs || []).reduce((a, r) => a + r.n, 0) || 1;
+  // Đơn đặt trên website 30 ngày (đơn web gắn nhãn nguồn, kênh online) và tỷ lệ ra đơn so với lượt truy cập.
+  const since = Date.now() - 30 * 864e5;
+  const webOrders = orders.filter((o) => o.channel === "online" && (o.tags || []).some((t) => /website/i.test(t)) && new Date(o.createdAt).getTime() >= since);
+  const webDone = webOrders.filter((o) => o.status !== "cancelled");
+  const conv = total.visits ? ((webDone.length / total.visits) * 100).toFixed(2).replace(/\.?0+$/, "") + "%" : "—";
 
   return (
     <div>
       {head}
       <Card title="Tổng quan 30 ngày" sub="Lượt truy cập = số phiên khách vào web (mỗi người mở web tính 1 lần, cách quãng trên 30 phút tính lần mới). Bot và máy của chủ shop không tính.">
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <Tile label="Lượt xem trang" value={nf(total.views)} />
           <Tile label="Lượt truy cập" value={nf(total.visits)} />
           <Tile label="Trang / lượt truy cập" value={perVisit} />
           <Tile label="Bấm sang sàn" value={nf(total.clicks)} hint="Bấm vào link Shopee, Lazada, TikTok Shop, Tiki trên web" />
           <Tile label="Bấm sàn / 100 lượt truy cập" value={per100} />
+          <Tile label="Đơn đặt trên web" value={nf(webDone.length)} hint={webOrders.length > webDone.length ? `${webOrders.length - webDone.length} đơn đã huỷ không tính` : "Không tính đơn huỷ"} />
+          <Tile label="Tỷ lệ ra đơn" value={conv} hint="Đơn web / lượt truy cập. Bán lẻ online thường 1–3%." />
         </div>
       </Card>
 

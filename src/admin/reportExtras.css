@@ -1,0 +1,32 @@
+/* Báo cáo Thuế VAT, Theo kênh bán */
+.rx{padding:18px;border:1px solid #E5E7EB;border-radius:12px;background:#fff;font-variant-numeric:tabular-nums}
+.rx-h{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rx-h h4{margin:0;font-size:16px;font-weight:700;color:#111827}
+.rx-h p{margin:3px 0 0;max-width:640px;font-size:13px;color:#6B7280}
+.rx-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13.5px;color:#374151}
+.rx-ctl select{height:36px;padding:0 10px;border:1px solid #D7DBE5;border-radius:8px;background:#fff}
+.rx-ctl label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rx-seg{gap:4px;padding:3px;border:1px solid #E5E7EB;border-radius:10px;background:#F8F9FC}
+.rx-seg button{height:32px;padding:0 12px;border:0;border-radius:7px;background:none;font-size:13px;font-weight:500;color:#374151;cursor:pointer;white-space:nowrap}
+.rx-seg button[aria-pressed=true]{background:#1E2A8A;color:#fff;font-weight:600}
+.rx-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.rx-sum>div{padding:12px 14px;border:1px solid #E5E7EB;border-radius:10px}
+.rx-sum span{display:block;font-size:12.5px;color:#6B7280}
+.rx-sum b{display:block;margin-top:2px;font-size:20px;color:#111827}
+.rx-sum .due{background:#FFF6F6;border-color:#F5C2C2}.rx-sum .due b{color:#C62828}
+.rx-sum .ok{background:#F3FBF6;border-color:#BFE3CB}.rx-sum .ok b{color:#15803D}
+.rx-tw{overflow-x:auto;border:1px solid #E5E7EB;border-radius:10px}
+.rx-t{width:100%;min-width:640px;border-collapse:collapse;font-size:13.5px}
+.rx-t th{padding:9px 12px;background:#F8F9FC;border-bottom:1px solid #E5E7EB;text-align:left;font-size:12px;font-weight:600;color:#6B7280;white-space:nowrap}
+.rx-t td{padding:9px 12px;border-bottom:1px solid #F0F1F4;color:#111827;white-space:nowrap}
+.rx-t tbody tr:nth-child(even){background:#F7F8FB}
+.rx-t tr.now td{background:#EEF2FF}
+.rx-t tr.tot td{background:#F1F3F8;font-weight:700;border-bottom:0}
+.rx-t .r{text-align:right}.rx-t .b{font-weight:700}
+.rx-t .due{color:#C62828}.rx-t .ok{color:#15803D}
+.rx-t small{display:block;font-size:11.5px;color:#6B7280}
+.rx-ch{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.rx-ch i{width:10px;height:10px;border-radius:3px}
+.rx-bar{display:block;height:5px;margin-top:5px;border-radius:999px;background:#EEF0F4;min-width:120px}
+.rx-bar i{display:block;height:100%;border-radius:999px}
+@media (max-width:640px){.rx{padding:12px}.rx-sum{grid-template-columns:minmax(0,1fr)}.rx-sum b{font-size:17px}}
