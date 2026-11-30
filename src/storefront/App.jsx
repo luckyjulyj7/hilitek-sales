@@ -175,7 +175,7 @@ export default function App() {
         )}
       </main>
       <Footer navigate={route.navigate} />
-      <FloatingContact />
+      <FloatingContact navigate={route.navigate} />
       <AdminEditBar path={route.path} />
       <BottomNav route={route} navigate={route.navigate} onOpenCategories={() => setDrawer(true)} />
       <OrderConfirmModal navigate={route.navigate} />

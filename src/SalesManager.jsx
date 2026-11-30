@@ -54,6 +54,7 @@ import KpiPanel from "./admin/Kpi.jsx";
 import { VatReport, ChannelReport } from "./admin/ReportExtras.jsx";
 import { buildPOHTML, buildSupplierDebtHTML } from "./admin/poPrint.js";
 import "./admin/webEditor.css";
+import ChatFaqEditor from "./admin/ChatFaqEditor.jsx";
 import QuickFill, { suggestSeo } from "./admin/QuickFill.jsx";
 import { useShortcuts, ShortcutHelp, useQuickEvent, QuickAddMenu } from "./admin/Shortcuts.jsx";
 import { normalizeChanh, ChanhFields, ChanhLine, chanhLabelRows, buildChanhSlipHTML, hasChanh } from "./admin/ChanhSlip.jsx";
@@ -17892,7 +17893,7 @@ const WEB_CONFIG_PANES = {
   home: [["hero", "Màn trình chiếu"], ["tiles", "Khối danh mục"], ["posters", "Banner trang chủ"], ["homeblocks", "Khối sản phẩm"], ["collections", "Danh mục riêng"], ["menu", "Menu danh mục"]],
   promo: [["flash", "Flash Sale"], ["coupons", "Mã giảm giá"], ["loyalty", "Điểm tích luỹ"]],
   content: [["landing", "Trang nội dung"], ["handheld", "Máy chơi game cầm tay"], ["policy", "Trang chính sách"], ["media", "Kho ảnh"]],
-  settings: [["contact", "Liên hệ"], ["bank", "Tài khoản ngân hàng"]],
+  settings: [["contact", "Liên hệ"], ["bank", "Tài khoản ngân hàng"], ["chat", "Chat hỏi nhanh"]],
 };
 
 function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, products, categories }) {
@@ -18028,6 +18029,10 @@ function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, 
           <Field label="Facebook">{ip(SITE.facebookHref, (v) => setSite("facebookHref", v), "https://facebook.com/…")}</Field>
         </div>
         <Field label="Địa chỉ" >{ip(SITE.address, (v) => setSite("address", v), "6/27A Đường Số 3, …")}</Field>
+      </section>
+
+      <section hidden={pane !== "chat"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+        <ChatFaqEditor chat={c.CHAT} setChat={(fn) => setWebConfig((x) => ({ ...x, CHAT: fn(x.CHAT) }))} />
       </section>
 
       <section hidden={pane !== "bank"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>

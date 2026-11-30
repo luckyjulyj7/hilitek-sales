@@ -1,0 +1,46 @@
+/* Khung chat hỏi đáp nhanh (giai đoạn 1) */
+.hc{position:fixed;z-index:60;right:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);width:min(380px,calc(100vw - 24px));height:min(600px,calc(100dvh - 120px));display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 24px 60px -18px rgba(11,17,64,.45),0 0 0 1px rgba(11,17,64,.06);font-family:'Be Vietnam Pro',Inter,system-ui,sans-serif;transform-origin:bottom right;animation:hc-in .22s cubic-bezier(.16,1,.3,1)}
+.hc-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:#1E2A8A;color:#fff}
+.hc-av{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain;padding:3px;box-shadow:0 0 0 2px #F7C600}
+.hc-who{flex:1;min-width:0}
+.hc-who b{display:block;font-size:15px}
+.hc-who span{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85}
+.hc-who i{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.hc-x{all:unset;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.hc-x:hover{background:rgba(255,255,255,.15)}
+.hc-body{flex:1;overflow-y:auto;padding:14px 12px 6px;background:#F4F6FB;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.hc-m{max-width:88%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;animation:hc-msg .25s ease-out both}
+.hc-m p{margin:0;padding:9px 12px;border-radius:4px 14px 14px 14px;background:#fff;color:#111827;font-size:14px;line-height:1.5;box-shadow:0 1px 2px rgba(11,17,64,.06)}
+.hc-m.me{align-self:flex-end;align-items:flex-end}
+.hc-m.me p{border-radius:14px 4px 14px 14px;background:#1E2A8A;color:#fff}
+.hc-link{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid #D6DCEC;color:#1E2A8A;font-size:13px;font-weight:600;text-decoration:none}
+.hc-link:hover{border-color:#1E2A8A}
+.hc-link img,.hc-f img{width:18px;height:18px}
+.hc-dots{display:flex;gap:4px;padding:12px 14px!important}
+.hc-dots i{width:7px;height:7px;border-radius:50%;background:#9CA3AF;animation:hc-dot 1s infinite}
+.hc-dots i:nth-child(2){animation-delay:.15s}.hc-dots i:nth-child(3){animation-delay:.3s}
+.hc-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#F4F6FB;scrollbar-width:none}
+.hc-chips::-webkit-scrollbar{display:none}
+.hc-chips button{all:unset;cursor:pointer;flex:none;padding:7px 12px;border-radius:999px;background:#FFF6CC;border:1px solid #F7C600;color:#0B1140;font-size:13px;font-weight:600;white-space:nowrap;transition:background .2s}
+.hc-chips button:hover{background:#F7C600}
+.hc-chips:empty{display:none}
+.hc-prod{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;margin:0 12px 8px;padding:8px 10px;border-radius:12px;border:1px dashed #1E2A8A;background:#EEF1FF}
+.hc-prod span{flex:1;min-width:0}
+.hc-prod small{display:block;font-size:11px;color:#6B7280}
+.hc-prod b{display:block;font-size:13px;color:#0B1140;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-prod em{display:inline-flex;align-items:center;gap:5px;flex:none;font-style:normal;font-size:12px;font-weight:700;color:#1E2A8A}
+.hc-in{display:flex;gap:8px;padding:8px 12px;border-top:1px solid #E5E7EB}
+.hc-in input{flex:1;min-width:0;height:42px;padding:0 14px;border:1px solid #D6DCEC;border-radius:999px;background:#F7F8FC;font-size:16px;outline:none}
+.hc-in input:focus{border-color:#1E2A8A;background:#fff}
+.hc-in button{all:unset;cursor:pointer;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#F7C600;color:#0B1140}
+.hc-in button:disabled{opacity:.45;cursor:default}
+.hc-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
+.hc-f a{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:10px;font-size:13.5px;font-weight:600;text-decoration:none}
+.hc-f .z{background:#fff;border:1px solid #0068FF;color:#0068FF}
+.hc-f .p{background:#1E2A8A;color:#fff}
+.hc-x:focus-visible,.hc-chips button:focus-visible,.hc-in button:focus-visible,.hc-prod:focus-visible,.hc-link:focus-visible,.hc-f a:focus-visible{outline:2px solid #F7C600;outline-offset:2px}
+@keyframes hc-in{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes hc-msg{from{opacity:0;transform:translateY(6px)}}
+@keyframes hc-dot{50%{opacity:.3;transform:translateY(-3px)}}
+@media(max-width:640px){.hc{right:8px;left:8px;width:auto;height:min(560px,calc(100dvh - 140px))}}
+@media(prefers-reduced-motion:reduce){.hc,.hc-m,.hc-dots i{animation:none}}

@@ -106,6 +106,8 @@ export const FEATURES = {
 
 /** Điểm tích luỹ — chủ shop bật/tắt và chỉnh tỷ lệ trong "Cấu hình web" (ghi đè qua applyWebConfig). */
 export const LOYALTY = { enabled: false, rateVnd: 10000, minOrderValue: 0 };
+// Khung chat hỏi nhanh — ghi đè bằng webConfig.CHAT. faq rỗng = dùng bộ mặc định trong components/chatFaq.js.
+export const CHAT = { greeting: "", hint: true, faq: [] };
 
 /** Ngưỡng để gắn nhãn "Sắp hết" trên thẻ sản phẩm. */
 export const LOW_STOCK_THRESHOLD = 5;

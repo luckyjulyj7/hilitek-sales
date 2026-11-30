@@ -1,4 +1,4 @@
-import { HOME_HERO, HOME_TILES, HOME_TITLES, SITE, FLASH_SALE, HOME_POSTERS, HOME_SECTIONS, COLLECTIONS, PRODUCT_SIDEBAR, CHECKOUT, PAGES, MENU, LANDINGS, COUPONS, LOYALTY, rebuildCatToGroup } from "../config.js";
+import { HOME_HERO, HOME_TILES, HOME_TITLES, SITE, FLASH_SALE, HOME_POSTERS, HOME_SECTIONS, COLLECTIONS, PRODUCT_SIDEBAR, CHECKOUT, PAGES, MENU, LANDINGS, COUPONS, LOYALTY, CHAT, rebuildCatToGroup } from "../config.js";
 
 import { applyHandheld } from "../data/handhelds.js";
 
@@ -66,6 +66,13 @@ export function applyWebConfig(cfg) {
   if (Array.isArray(cfg.LANDINGS)) {
     LANDINGS.length = 0;
     cfg.LANDINGS.forEach((l) => LANDINGS.push(l));
+  }
+
+  // CHAT (khung chat hỏi nhanh) — câu hỏi thay nguyên mảng.
+  if (cfg.CHAT && typeof cfg.CHAT === "object") {
+    if (typeof cfg.CHAT.greeting === "string") CHAT.greeting = cfg.CHAT.greeting;
+    if (typeof cfg.CHAT.hint === "boolean") CHAT.hint = cfg.CHAT.hint;
+    if (Array.isArray(cfg.CHAT.faq)) CHAT.faq = cfg.CHAT.faq;
   }
 
   // HOME_HERO (màn trình chiếu trang chủ) — thay nguyên mảng.
