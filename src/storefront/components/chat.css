@@ -1,5 +1,5 @@
 /* Khung chat hỏi đáp nhanh (giai đoạn 1) */
-.hc{position:fixed;z-index:60;right:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);width:min(380px,calc(100vw - 24px));height:min(600px,calc(100dvh - 120px));display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 24px 60px -18px rgba(11,17,64,.45),0 0 0 1px rgba(11,17,64,.06);font-family:'Be Vietnam Pro',Inter,system-ui,sans-serif;transform-origin:bottom right;animation:hc-in .22s cubic-bezier(.16,1,.3,1)}
+.hc{color:#111827;position:fixed;z-index:60;right:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);width:min(380px,calc(100vw - 24px));height:min(600px,calc(100dvh - 120px));display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 24px 60px -18px rgba(11,17,64,.45),0 0 0 1px rgba(11,17,64,.06);font-family:'Be Vietnam Pro',Inter,system-ui,sans-serif;transform-origin:bottom right;animation:hc-in .22s cubic-bezier(.16,1,.3,1)}
 .hc-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:#1E2A8A;color:#fff}
 .hc-av{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain;padding:3px;box-shadow:0 0 0 2px #F7C600}
 .hc-who{flex:1;min-width:0}
@@ -30,7 +30,8 @@
 .hc-prod b{display:block;font-size:13px;color:#0B1140;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc-prod em{display:inline-flex;align-items:center;gap:5px;flex:none;font-style:normal;font-size:12px;font-weight:700;color:#1E2A8A}
 .hc-in{display:flex;gap:8px;padding:8px 12px;border-top:1px solid #E5E7EB}
-.hc-in input{flex:1;min-width:0;height:42px;padding:0 14px;border:1px solid #D6DCEC;border-radius:999px;background:#F7F8FC;font-size:16px;outline:none}
+.hc-in input{flex:1;min-width:0;height:42px;padding:0 14px;border:1px solid #D6DCEC;border-radius:999px;background:#F7F8FC;font-size:16px;outline:none;color:#111827;-webkit-text-fill-color:#111827;caret-color:#1E2A8A;font-weight:500}
+.hc-in input::placeholder{color:#8A90A2;-webkit-text-fill-color:#8A90A2;opacity:1;font-weight:400}
 .hc-in input:focus{border-color:#1E2A8A;background:#fff}
 .hc-in button{all:unset;cursor:pointer;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#F7C600;color:#0B1140}
 .hc-in button:disabled{opacity:.45;cursor:default}
