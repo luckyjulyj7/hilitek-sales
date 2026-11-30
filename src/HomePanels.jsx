@@ -99,7 +99,7 @@ function HeroMock({ view, k, big }) {
       {view.logo && tpl === 1 && <img src={view.logo} alt="" className="absolute object-contain object-left-top" style={big ? { left: 14, top: 12, width: 110 * view.lsz, height: 34 * view.lsz } : { left: 8, top: 7, width: 62 * view.lsz, height: 18 * view.lsz }} />}
       {view.logo && tpl !== 1 && big && <img src={view.logo} alt="" className="absolute object-contain object-left" style={{ left: 14, top: 12, width: 100 * view.lsz, height: 26 * view.lsz }} />}
       {view.img
-        ? <img src={view.img} alt="" className={"absolute top-1/2 -translate-y-1/2 object-contain " + (tpl === 2 ? "right-[12%] h-[70%] w-[40%]" : tpl === 3 ? "right-[6%] h-[72%] w-[44%]" : "right-[3%] h-[80%] w-[56%]")} style={{ transform: `translateY(-50%) scale(${view.isz})${tpl === 3 ? " rotate(-3deg)" : ""}`, transformOrigin: tpl === 2 ? "center bottom" : "center" }} draggable={false} />
+        ? <img src={view.img} alt="" className={"absolute top-1/2 -translate-y-1/2 object-contain " + (tpl === 2 ? "right-[12%] h-[70%] w-[40%]" : tpl === 3 ? "right-[6%] h-[72%] w-[44%]" : "right-[3%] h-[80%] w-[56%]")} style={{ transform: `translateY(calc(-50% + ${view.iy}%)) scale(${view.isz})${tpl === 3 ? " rotate(-3deg)" : ""}`, transformOrigin: tpl === 2 ? "center bottom" : "center" }} draggable={false} />
         : <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-70">Chưa có ảnh</span>}
       <div className="absolute bottom-0 left-0" style={{ padding: big ? 14 : 8, maxWidth: tpl === 1 ? "52%" : "42%" }}>
         {big && <div className="truncate text-xs" style={{ opacity: 0.85, color: tpl === 3 ? GOLD : undefined }}>{view.sub}</div>}
@@ -138,8 +138,8 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
       img: h.image || (p && displayImage(p)) || "",
       logo: h.logo || HERO_BRAND_LOGOS[String(p?.brand || "").toLowerCase()] || "",
       tpl: [2, 3].includes(Number(h.tpl)) ? Number(h.tpl) : 1,
-      isz: Number(h.imgScale) || 1, lsz: Number(h.logoScale) || 1,
-      color: h.color || HERO_TPL_COLORS[slides.indexOf(h) % HERO_TPL_COLORS.length],
+      isz: Number(h.imgScale) || 1, lsz: Number(h.logoScale) || 1, iy: Number(h.imgY) || 0,
+      color: h.color || HERO_TPL_COLORS[slides.indexOf(h) % 6],
       // Thông số tự lấy: web khách dùng specs đã tách sẵn; ở đây tách từ ô "Thông số kỹ thuật (web)".
       points: heroPoints(h, p ? { specs: String(p.web?.specsText || "").split("\n").map((t) => t.split("|").map((x) => x.trim())).filter((r) => r.length > 1) } : null),
       autoPoints: p ? String(p.web?.specsText || "").split("\n").filter((t) => t.includes("|")).slice(0, 3).join("\n") : "",
@@ -200,19 +200,19 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
                 {h.logo && <button type="button" onClick={() => set("logo", "")} className="text-xs underline" style={{ color: RUST }}>Bỏ logo</button>}
               </div>
               <p className="text-xs" style={{ color: MUTE }}>Ảnh PNG nền trong suốt. Logo chữ sáng, ngang 600 đến 800px.{!h.logo && v.autoLogo ? " Logo hãng này đã có sẵn." : ""}</p>
-              <div className="grid grid-cols-1 gap-3 rounded-lg p-3 sm:grid-cols-2" style={{ background: PAPER }}>
-                {[["imgScale", "Cỡ ảnh sản phẩm", 0.6, 1.6], ["logoScale", "Cỡ logo", 0.6, 2]].map(([k, l, min, max]) => {
-                  const val = Number(h[k]) || 1;
+              <div className="grid grid-cols-1 gap-3 rounded-lg p-3 sm:grid-cols-3" style={{ background: PAPER }}>
+                {[["imgScale", "Cỡ ảnh sản phẩm", 0.6, 1.6, 1], ["imgY", "Nâng / hạ ảnh", -40, 40, 0], ["logoScale", "Cỡ logo", 0.6, 2, 1]].map(([k, l, min, max, def]) => {
+                  const val = h[k] == null || h[k] === "" ? def : Number(h[k]);
                   return (
                     <label key={k} className="block">
                       <span className="mb-1 flex items-center justify-between text-xs font-semibold" style={{ color: INK }}>
                         {l}
                         <span className="flex items-center gap-2">
-                          <b className="tabular-nums" style={{ color: TEXT }}>{Math.round(val * 100)}%</b>
-                          {val !== 1 && <button type="button" onClick={() => set(k, 1)} className="text-[11px] underline" style={{ color: MUTE }}>Mặc định</button>}
+                          <b className="tabular-nums" style={{ color: TEXT }}>{k === "imgY" ? (val === 0 ? "Giữa" : val < 0 ? `Nâng ${-val}` : `Hạ ${val}`) : `${Math.round(val * 100)}%`}</b>
+                          {val !== def && <button type="button" onClick={() => set(k, def)} className="text-[11px] underline" style={{ color: MUTE }}>Mặc định</button>}
                         </span>
                       </span>
-                      <input type="range" min={min} max={max} step={0.05} value={val} onChange={(e) => set(k, Number(e.target.value))} className="w-full" style={{ accentColor: INK }} aria-label={l} />
+                      <input type="range" min={min} max={max} step={k === "imgY" ? 1 : 0.05} value={val} onChange={(e) => set(k, Number(e.target.value))} className="w-full" style={{ accentColor: INK }} aria-label={l} />
                     </label>
                   );
                 })}
@@ -240,11 +240,17 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
                 <>
                   <div>
                     <Label>Màu nhấn</Label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {HERO_TPL_COLORS.map((c) => (
-                        <button key={c} type="button" aria-label={"Màu " + c} aria-pressed={v.color === c} onClick={() => set("color", c)}
-                          className="h-8 w-8 rounded-full transition" style={{ background: c, boxShadow: v.color === c ? `0 0 0 2px #fff, 0 0 0 4px ${INK}` : "none" }} />
+                        <button key={c} type="button" aria-label={"Màu " + c} title={c} aria-pressed={v.color.toLowerCase() === c.toLowerCase()} onClick={() => set("color", c)}
+                          className="h-7 w-7 rounded-full transition hover:scale-110" style={{ background: c, boxShadow: v.color.toLowerCase() === c.toLowerCase() ? `0 0 0 2px #fff, 0 0 0 4px ${INK}` : "inset 0 0 0 1px rgba(0,0,0,.08)" }} />
                       ))}
+                      {/* Màu tự chọn: bấm ô cầu vồng để chọn bất kỳ màu nào */}
+                      <label title="Chọn màu khác" className="relative grid h-7 w-7 cursor-pointer place-items-center rounded-full" style={{ background: "conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444)", boxShadow: HERO_TPL_COLORS.some((c) => c.toLowerCase() === v.color.toLowerCase()) ? "none" : `0 0 0 2px #fff, 0 0 0 4px ${INK}` }}>
+                        <span className="grid h-4 w-4 place-items-center rounded-full bg-white text-[11px] font-bold" style={{ color: INK }}>+</span>
+                        <input type="color" value={v.color} onChange={(e) => set("color", e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Chọn màu nhấn khác" />
+                      </label>
+                      <span className="ml-1 text-xs tabular-nums" style={{ color: MUTE }}>{v.color.toUpperCase()}</span>
                     </div>
                   </div>
                   <div>

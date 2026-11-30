@@ -17957,7 +17957,8 @@ function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, 
     if (!file) return;
     setHeroUploading(i);
     try {
-      setHomeHero(i, "image", (await uploadProductImage(file)).url);
+      // Cắt viền trong suốt thừa để ảnh đứng đúng vị trí (sát bục ở mẫu 2), không bị lơ lửng.
+      setHomeHero(i, "image", (await uploadProductImage(await trimLogo(file, 1600))).url);
     } catch (e) {
       notify(`Chưa tải được ảnh: ${e.message || e}`);
     } finally { setHeroUploading(-1); }

@@ -39,10 +39,11 @@ export default function HeroFilm({ products, navigate }) {
           bg: COLORS[k % COLORS.length][0], glow: COLORS[k % COLORS.length][1],
           // Mẫu trình bày của vị trí này (1, 2, 3) và màu nhấn cho mẫu 2/3.
           tpl: [2, 3].includes(Number(s.tpl)) ? Number(s.tpl) : 1,
-          color: /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : HERO_TPL_COLORS[k % HERO_TPL_COLORS.length],
+          color: /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : HERO_TPL_COLORS[k % 6],
           // Cỡ ảnh và cỡ logo chủ shop chỉnh (1 = mặc định), giới hạn để không vỡ bố cục.
           isz: Math.min(1.6, Math.max(0.6, Number(s.imgScale) || 1)),
           lsz: Math.min(2, Math.max(0.6, Number(s.logoScale) || 1)),
+          iy: Math.min(40, Math.max(-40, Number(s.imgY) || 0)), // nâng (-) / hạ (+) ảnh, tính theo %
         };
       });
     },
@@ -82,11 +83,11 @@ export default function HeroFilm({ products, navigate }) {
       >
         {slides.map((s, k) => (
           s.tpl !== 1 ? (
-            <div key={s.key} className={"hf-s" + (k === i ? " on" : "")} aria-hidden={k !== i} style={{ "--c1": s.color, "--isz": s.isz, "--lsz": s.lsz }}>
+            <div key={s.key} className={"hf-s" + (k === i ? " on" : "")} aria-hidden={k !== i} style={{ "--c1": s.color, "--isz": s.isz, "--lsz": s.lsz, "--iy": s.iy }}>
               {s.tpl === 2 ? <HeroSlide2 s={s} active={k === i} open={open} /> : <HeroSlide3 s={s} k={k} n={n} active={k === i} open={open} />}
             </div>
           ) :
-          <div key={s.key} className={"hf-s" + (k === i ? " on" : "")} aria-hidden={k !== i} style={{ "--isz": s.isz, "--lsz": s.lsz }}>
+          <div key={s.key} className={"hf-s" + (k === i ? " on" : "")} aria-hidden={k !== i} style={{ "--isz": s.isz, "--lsz": s.lsz, "--iy": s.iy }}>
             <div className="hf-word">{s.word}</div>
             {s.logo && <img className="hf-logo" src={s.logo} alt={s.p.brand || ""} />}
             <img className={"hf-kb" + (s.cut ? "" : " plain")} src={s.img} alt={s.p.name} fetchpriority={k === 0 ? "high" : undefined} />

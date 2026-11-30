@@ -112,10 +112,10 @@ export async function uploadProductAudio(file) {
 }
 
 /**
- * Cắt phần trong suốt thừa quanh logo để logo hiện đúng cỡ, và thu về tối đa 800px.
+ * Cắt phần trong suốt thừa quanh logo/ảnh tách nền để hiện đúng cỡ, và thu về tối đa maxSide px (logo 800, ảnh màn trình chiếu 1600).
  * SVG hoặc ảnh không đọc được thì giữ nguyên file gốc.
  */
-export async function trimLogo(file) {
+export async function trimLogo(file, maxSide = 800) {
   if (!file || file.type === "image/svg+xml") return file;
   let bmp;
   try { bmp = await createImageBitmap(file); } catch { return file; }
@@ -135,7 +135,7 @@ export async function trimLogo(file) {
     }
   }
   if (x1 < 0) return file;
-  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.min(1, 800 / Math.max(cw, ch));
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.min(1, maxSide / Math.max(cw, ch));
   const out = document.createElement("canvas");
   out.width = Math.round(cw * k); out.height = Math.round(ch * k);
   out.getContext("2d").drawImage(src, x0, y0, cw, ch, 0, 0, out.width, out.height);
