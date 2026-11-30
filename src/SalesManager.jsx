@@ -53,6 +53,7 @@ import TodayPanel, { ZaloLink, QuickTiles } from "./admin/TodayPanel.jsx";
 import KpiPanel from "./admin/Kpi.jsx";
 import { VatReport, ChannelReport } from "./admin/ReportExtras.jsx";
 import { buildPOHTML, buildSupplierDebtHTML } from "./admin/poPrint.js";
+import "./admin/webEditor.css";
 import QuickFill, { suggestSeo } from "./admin/QuickFill.jsx";
 import { useShortcuts, ShortcutHelp, useQuickEvent, QuickAddMenu } from "./admin/Shortcuts.jsx";
 import { normalizeChanh, ChanhFields, ChanhLine, chanhLabelRows, buildChanhSlipHTML, hasChanh } from "./admin/ChanhSlip.jsx";
@@ -16614,6 +16615,9 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
   const shareKeys = ["description", "specsText", "categories", "shortDesc", "promo", "published", "compareAtPrice", "game", "virtualStock"];
   const [draft, setDraft] = useState(() => normalizeWeb(product.web));
   const [weightDraft, setWeightDraft] = useState(product.weight ?? 0);
+  // Kích thước hộp (cm) — dùng chung trường length/width/height của sản phẩm ở kho (tính ship hàng cồng kềnh).
+  const [dimDraft, setDimDraft] = useState({ length: product.length || 0, width: product.width || 0, height: product.height || 0 });
+  const setDimField = (k, v) => { setDimDraft((d) => ({ ...d, [k]: Math.max(0, Number(v) || 0) })); setDirty(true); };
   const [dirty, setDirty] = useState(false);
   const [seoFill, setSeoFill] = useState(false); // Lưu: điền SEO này cho phiên bản cùng nhóm đang trống SEO
   const [otherEditor, setOtherEditor] = useState(null); // { by, at } — người khác đang mở sửa CHÍNH sản phẩm này
@@ -16671,7 +16675,7 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
     }
     const stampPublish = (x, nw) => { if (nw.published && !x.web?.publishedAt) { nw.publishedAt = new Date().toISOString(); nw.publishedBy = currentUser.fullName; } return nw; };
     setProducts((prev) => prev.map((x) => {
-      if (x.id === p.id) return { ...x, weight: Number(weightDraft) || 0, web: stampPublish(x, normalizeWeb(draft)) };
+      if (x.id === p.id) return { ...x, weight: Number(weightDraft) || 0, length: dimDraft.length, width: dimDraft.width, height: dimDraft.height, web: stampPublish(x, normalizeWeb(draft)) };
       // Đồng bộ nội dung/thông số/danh mục/ảnh/mô tả ngắn/khuyến mãi sang các phiên bản cùng nhóm.
       if (p.variantGroupId && x.variantGroupId === p.variantGroupId) {
         const sh = {}; shareKeys.forEach((k) => { sh[k] = draft[k]; });
@@ -16708,6 +16712,8 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
       if (oldWeb.specsText !== newWeb.specsText) changes.push("Thông số kỹ thuật: đã sửa");
       if (JSON.stringify(oldWeb.categories || []) !== JSON.stringify(newWeb.categories || [])) changes.push(`Danh mục: ${(oldWeb.categories || []).length} → ${(newWeb.categories || []).length} mục`);
       if (JSON.stringify(oldWeb.images || []) !== JSON.stringify(newWeb.images || [])) changes.push(`Ảnh: ${(oldWeb.images || []).length} → ${(newWeb.images || []).length} ảnh`);
+      const dimTxt = (o) => `${Number(o.length) || 0}×${Number(o.width) || 0}×${Number(o.height) || 0}cm`;
+      if (dimTxt(p) !== dimTxt(dimDraft)) changes.push(`Kích thước hộp: ${dimTxt(p)} → ${dimTxt(dimDraft)}`);
       if ((Number(p.weight) || 0) !== (Number(weightDraft) || 0)) changes.push(`Khối lượng: "${p.weight || 0}g" → "${weightDraft || 0}g"`);
       if (seoFilledCount) changes.push(`Điền SEO cho ${seoFilledCount} phiên bản đang trống`);
       addLog("Lưu thông tin web sản phẩm", `${p.sku} · ${p.name} — ${diffSummary(changes, "không đổi thông tin")}`);
@@ -16716,6 +16722,7 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
   const doDiscard = () => {
     setDraft(normalizeWeb(product.web));
     setWeightDraft(product.weight ?? 0);
+    setDimDraft({ length: product.length || 0, width: product.width || 0, height: product.height || 0 });
     setDirty(false);
   };
   const handleBack = async () => {
@@ -16818,7 +16825,7 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
           <div className="w-14 h-14 rounded-lg grid place-items-center shrink-0" style={{ background: "#fff", border: `1px dashed ${LINE}` }}><ImageOff size={18} className="opacity-30" /></div>
         )}
         <div className="min-w-0 flex-1">
-          <h3 className="text-xl font-bold leading-tight line-clamp-2" style={{ color: TEXT }} title={p.name}>{w.name || p.name}</h3>
+          <h3 className="we-title line-clamp-2" title={p.name}>{w.name || p.name}</h3>
           <div className="mt-1 flex items-center gap-2 text-xs flex-wrap">
             <span className="shrink-0 rounded-full px-2 py-0.5 font-semibold" style={{ background: w.published ? "#DCFCE7" : "#F3F4F6", color: w.published ? FOREST : "#4B5563" }}>{w.published ? "Đang bán trên web" : "Đang ẩn khỏi web"}</span>
             <span style={{ color: "#4B5563", fontFamily: "'Inter', sans-serif" }}>{p.sku}</span>
@@ -16885,7 +16892,7 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
                 <SectionTabs value={editTab} onChange={setEditTab} tabs={[
                   { id: "content", label: "Nội dung", icon: FileText, state: contentMiss.length ? "missing" : "ok", note: contentMiss.length ? `Thiếu ${contentMiss.join(", ").toLowerCase()}` : "Mô tả, thông số, danh mục" },
                   { id: "images", label: "Ảnh", icon: Images, state: noImage ? "missing" : "ok", note: noImage ? "Chưa có ảnh" : "Đã có ảnh" },
-                  { id: "price", label: "Giá & vận chuyển", icon: Tag, note: "Giá gạch, khối lượng" },
+                  { id: "price", label: "Giá & vận chuyển", icon: Tag, note: "Giá gạch, khối lượng, kích thước" },
                   { id: "seo", label: "SEO", icon: Search, state: noSeo ? "warn" : "ok", note: noSeo ? "Nên bổ sung" : "Đã có SEO riêng" },
                   ...(isGame ? [{ id: "game", label: "Trang máy game", icon: Sparkles, state: w.game ? "ok" : "warn", note: w.game ? "Đã có nội dung" : "Nên điền thêm" }] : []),
                 ]} />
@@ -16904,13 +16911,13 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
               onApply={({ weight, ...patch }) => { if (weight) setWeightField(weight); if (Object.keys(patch).length) setWeb(patch); }} />
           </div>
 
-          <div hidden={editTab !== "content"} className="p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <div hidden={editTab !== "content"} className="we-card p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
             <p className="text-base font-semibold" style={{ color: TEXT }}>Danh mục trên web</p>
             <p className="text-xs mb-2" style={{ color: "#6B7280" }}>Chọn nơi khách tìm thấy sản phẩm. Chọn được nhiều danh mục.</p>
             <WebCategoryMultiSelect webCats={webCats} value={w.categories} onChange={(next) => setWeb({ categories: next })} />
           </div>
 
-          <div hidden={editTab !== "content"} className="p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <div hidden={editTab !== "content"} className="we-card p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
             <Field label="Tên hiển thị trên web" hint={`Bỏ trống = dùng tên vật tư: "${p.name}". Chỉ đổi tên khách thấy, mã/tồn kho/giá vẫn dùng chung.`}>
               <input className={inputCls} style={{ borderColor: LINE, background: "#fff" }} value={w.name} onChange={(e) => setWeb({ name: e.target.value })} placeholder={p.name} />
             </Field>
@@ -16940,7 +16947,7 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
             <GameProductEditor value={w.game} onChange={(v) => setWeb({ game: v })} product={p} products={products} displayImage={displayImage} askConfirm={askConfirm} notify={notify} onSpecs={(t) => setWeb({ specsText: t })} />
           )}
 
-          <div hidden={editTab !== "images"} className="p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <div hidden={editTab !== "images"} className="we-card p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
             <p className="text-base font-semibold mb-2" style={{ color: TEXT }}>Ảnh sản phẩm trên web <span className="text-xs font-normal opacity-60">(tối đa 10, chất lượng cao — bỏ trống = dùng ảnh ở form sản phẩm chính)</span></p>
             {(() => {
               const sibs = p.variantGroupId ? (products || []).filter((x) => x.id !== p.id && x.variantGroupId === p.variantGroupId && (normalizeWeb(x.web).images || []).length) : [];
@@ -16971,7 +16978,7 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
             <WebImageGrid images={w.images} onChange={(imgs) => setWeb({ images: imgs })} max={10} />
           </div>
 
-          <div hidden={editTab !== "content"} className="p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <div hidden={editTab !== "content"} className="we-card p-4 rounded-md" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-base font-semibold" style={{ color: TEXT }}>Thông số kỹ thuật (web)</span>
               <button type="button" onClick={() => setWeb({ specsText: autoFormatSpecsText(w.specsText) })}
@@ -16985,7 +16992,7 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
               placeholder={"Mỗi dòng 1 thông số, dạng Nhãn | Giá trị. Ví dụ:\nKích thước | ...\nKết nối | ...\nBảo hành | ... tháng"} />
           </div>
 
-          <div hidden={editTab !== "price"} className="p-4 rounded-md space-y-3" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <div hidden={editTab !== "price"} className="we-card p-4 rounded-md space-y-3" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
             <p className="text-base font-semibold" style={{ color: TEXT }}>Giá & vận chuyển</p>
             <Field label="Giá bán web (đ)" hint="= Giá bán lẻ. Sửa ở tab Sản phẩm & tồn kho.">
               <input readOnly disabled className={inputCls} style={{ borderColor: LINE, background: PAPER }} value={p.retailPrice ? vnd(Number(p.retailPrice)) : "—"} />
@@ -16996,9 +17003,21 @@ function WebProductPage({ product, products, setProducts, webCats, onBack, onSwi
             <Field label="Khối lượng (gram)" hint="Tính phí ship">
               <input type="number" min={0} className={inputCls} style={{ borderColor: LINE }} value={weightDraft ?? ""} onChange={(e) => setWeightField(Number(e.target.value) || 0)} />
             </Field>
+            <div className="block mb-3">
+              <span className="block text-xs font-medium mb-1">Kích thước hộp (cm) — dài × rộng × cao</span>
+              <div className="we-dims">
+                {[["length", "Dài"], ["width", "Rộng"], ["height", "Cao"]].map(([k, l], i) => (
+                  <React.Fragment key={k}>
+                    {i > 0 && <span aria-hidden="true">×</span>}
+                    <label><input type="number" min={0} inputMode="decimal" className={inputCls} style={{ borderColor: LINE }} value={dimDraft[k] || ""} placeholder={l} aria-label={l + " (cm)"} onChange={(e) => setDimField(k, e.target.value)} /><small>{l}</small></label>
+                  </React.Fragment>
+                ))}
+              </div>
+              <span className="block text-xs mt-1 opacity-60">Kích thước đã đóng hộp. GHN tính phí theo khối lượng quy đổi (D×R×C÷5000) nếu lớn hơn khối lượng thật.{dimDraft.length && dimDraft.width && dimDraft.height ? ` Quy đổi: ${Math.round((dimDraft.length * dimDraft.width * dimDraft.height) / 5)}g.` : ""}</span>
+            </div>
           </div>
 
-          <div hidden={editTab !== "seo"} className="p-4 rounded-md space-y-3" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <div hidden={editTab !== "seo"} className="we-card p-4 rounded-md space-y-3" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
             <div className="flex items-center justify-between gap-2">
               <p className="text-base font-semibold" style={{ color: TEXT }}>SEO Google</p>
               <button type="button" title="Tạo tiêu đề 50–60 ký tự và mô tả 140–160 ký tự từ tên, mô tả ngắn, khuyến mãi. Sửa lại được."

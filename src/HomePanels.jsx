@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, ImageOff, Plus, RotateCcw, Search, Trash2, Upload, X } from "lucide-react";
 import { HERO_BRAND_LOGOS, HOME_SECTION_SORTS, heroShortName } from "./storefront/config.js";
 import { autoComparePrice } from "./lib/autoComparePrice.js";
+import { HERO_TPL_COLORS, heroPoints } from "./storefront/components/HeroTemplates.jsx";
 
 const INK = "#1E2A8A";
 const TEXT = "#111827";
@@ -11,6 +12,11 @@ const PAPER = "#F6F7FB";
 const RUST = "#C62828";
 const GOLD = "#F7C600";
 const HERO_BG = [["#0B1140", "#2C3FD0"], ["#101A5C", "#3A6BE0"], ["#1E2A8A", "#5468F0"], ["#0E1650", "#2C8FD0"]];
+const HERO_TPLS = [
+  { id: 1, name: "Mẫu 1", note: "Nền xanh đậm, chữ chạy nền. Hợp bàn phím, gaming." },
+  { id: 2, name: "Mẫu 2", note: "Sân khấu sáng, bục tròn, thông số. Hợp laptop, màn hình, giá đỡ." },
+  { id: 3, name: "Mẫu 3", note: "Chia đôi cắt chéo, 3 ý nổi bật. Hợp phần mềm, phụ kiện, combo." },
+];
 
 const field = "w-full rounded-md border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-200";
 const iconBtn = "grid h-9 w-9 shrink-0 place-items-center rounded-md border bg-white transition hover:bg-[#F6F7FB] disabled:opacity-30 disabled:hover:bg-white";
@@ -75,21 +81,34 @@ function UploadBtn({ busy, children, accept, onFile, primary }) {
   );
 }
 
-/** Khung xem trước một slide, vẽ theo màn đầu trang chủ. */
+/** Khung xem trước một slide, vẽ theo mẫu đã chọn (1, 2, 3) của màn đầu trang chủ. */
 function HeroMock({ view, k, big }) {
   const [bg, glow] = HERO_BG[k % HERO_BG.length];
+  const tpl = view.tpl || 1;
+  const light = tpl === 2;
+  const wrap = tpl === 2
+    ? { background: `radial-gradient(60% 80% at 70% 50%, ${view.color}40, transparent 70%), linear-gradient(180deg,#F8F9FD,#E6EAF5)`, color: "#0B1140" }
+    : tpl === 3 ? { background: "#0B1140", color: "#fff" }
+      : { background: `radial-gradient(70% 90% at 62% 50%, ${glow}, ${bg} 78%)`, color: "#fff" };
   return (
-    <div className="relative overflow-hidden rounded-lg" style={{ aspectRatio: big ? "2.3 / 1" : "16 / 9", background: `radial-gradient(70% 90% at 62% 50%, ${glow}, ${bg} 78%)`, color: "#fff" }}>
-      {big && <span className="pointer-events-none absolute left-[-1%] top-1/2 -translate-y-1/2 whitespace-nowrap font-black uppercase leading-none" style={{ fontSize: "clamp(70px,13vw,130px)", color: "transparent", WebkitTextStroke: "1px rgba(255,255,255,.16)" }}>{view.word}</span>}
-      {view.logo && <img src={view.logo} alt="" className="absolute object-contain object-left-top" style={big ? { left: 14, top: 12, width: 110, height: 34 } : { left: 8, top: 7, width: 62, height: 18 }} />}
+    <div className="relative overflow-hidden rounded-lg" style={{ aspectRatio: big ? "2.3 / 1" : "16 / 9", ...wrap }}>
+      {tpl === 3 && <><span className="absolute inset-y-0 right-0" style={{ left: "40%", background: view.color, clipPath: "polygon(22% 0,100% 0,100% 100%,0 100%)" }} /><span className="absolute inset-y-0" style={{ left: "calc(40% - 4px)", width: 8, background: GOLD, clipPath: "polygon(0 0,100% 0,0 100%)" }} /></>}
+      {tpl === 2 && <span className="absolute rounded-[50%]" style={{ right: "12%", width: "40%", bottom: "9%", height: "10%", background: "radial-gradient(closest-side,#fff,#DCE1EF 70%,transparent 72%)" }} />}
+      {tpl === 1 && big && <span className="pointer-events-none absolute left-[-1%] top-1/2 -translate-y-1/2 whitespace-nowrap font-black uppercase leading-none" style={{ fontSize: "clamp(70px,13vw,130px)", color: "transparent", WebkitTextStroke: "1px rgba(255,255,255,.16)" }}>{view.word}</span>}
+      {tpl === 3 && big && <span className="absolute font-black" style={{ left: 14, top: 10, fontSize: 20, color: GOLD }}>{String(k + 1).padStart(2, "0")}</span>}
+      {view.logo && tpl === 1 && <img src={view.logo} alt="" className="absolute object-contain object-left-top" style={big ? { left: 14, top: 12, width: 110, height: 34 } : { left: 8, top: 7, width: 62, height: 18 }} />}
       {view.img
-        ? <img src={view.img} alt="" className="absolute right-[3%] top-1/2 h-[80%] w-[56%] -translate-y-1/2 object-contain" draggable={false} />
+        ? <img src={view.img} alt="" className={"absolute top-1/2 -translate-y-1/2 object-contain " + (tpl === 2 ? "right-[12%] h-[70%] w-[40%]" : tpl === 3 ? "right-[6%] h-[72%] w-[44%]" : "right-[3%] h-[80%] w-[56%]")} style={tpl === 3 ? { transform: "translateY(-50%) rotate(-3deg)" } : undefined} draggable={false} />
         : <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-70">Chưa có ảnh</span>}
-      <div className="absolute bottom-0 left-0" style={{ padding: big ? 14 : 8, maxWidth: "52%" }}>
-        {big && <div className="truncate text-xs opacity-85">{view.sub}</div>}
+      <div className="absolute bottom-0 left-0" style={{ padding: big ? 14 : 8, maxWidth: tpl === 1 ? "52%" : "42%" }}>
+        {big && <div className="truncate text-xs" style={{ opacity: 0.85, color: tpl === 3 ? GOLD : undefined }}>{view.sub}</div>}
         <div className="truncate font-bold leading-tight" style={{ fontSize: big ? 24 : 13 }}>{view.title || "Chưa chọn sản phẩm"}</div>
-        {big && view.price > 0 && <div className="mt-0.5 text-base font-bold" style={{ color: GOLD }}>{money(view.price)}</div>}
+        {big && tpl !== 1 && view.points.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-1">{view.points.map(([x, y], j) => <span key={j} className="truncate rounded px-1.5 py-0.5 text-[10.5px]" style={{ maxWidth: 140, background: light ? "#fff" : "rgba(255,255,255,.14)", border: light ? "1px solid #DCE1EE" : "none" }}>{x ? `${x}: ${y}` : y}</span>)}</div>
+        )}
+        {big && view.price > 0 && <div className="mt-0.5 text-base font-bold" style={{ color: light ? INK : GOLD }}>{money(view.price)}</div>}
       </div>
+      {!big && tpl !== 1 && <span className="absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold" style={{ background: GOLD, color: INK }}>Mẫu {tpl}</span>}
     </div>
   );
 }
@@ -117,6 +136,11 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
       sub: (h.sub || "").trim() || p?.category || "",
       img: h.image || (p && displayImage(p)) || "",
       logo: h.logo || HERO_BRAND_LOGOS[String(p?.brand || "").toLowerCase()] || "",
+      tpl: [2, 3].includes(Number(h.tpl)) ? Number(h.tpl) : 1,
+      color: h.color || HERO_TPL_COLORS[slides.indexOf(h) % HERO_TPL_COLORS.length],
+      // Thông số tự lấy: web khách dùng specs đã tách sẵn; ở đây tách từ ô "Thông số kỹ thuật (web)".
+      points: heroPoints(h, p ? { specs: String(p.web?.specsText || "").split("\n").map((t) => t.split("|").map((x) => x.trim())).filter((r) => r.length > 1) } : null),
+      autoPoints: p ? String(p.web?.specsText || "").split("\n").filter((t) => t.includes("|")).slice(0, 3).join("\n") : "",
     };
   };
   const set = (k, v) => mut((arr) => { arr[sel] = { ...(arr[sel] || {}), [k]: v }; return arr; });
@@ -181,6 +205,36 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
                 {v.p && <div className="mb-2 flex items-center gap-2 rounded-md px-2.5 py-2 text-sm" style={{ background: PAPER, color: TEXT }}><span className="min-w-0 flex-1">{fullName(v.p)}</span><span className="shrink-0 font-semibold" style={{ color: INK }}>{money(v.price)}</span></div>}
                 <ProductPicker products={products} displayImage={displayImage} onPick={(p) => pick(sel, p.id)} placeholder={v.p ? "Đổi sang sản phẩm khác" : "Tìm sản phẩm để chạy ở đây"} />
               </div>
+              <div>
+                <Label>Mẫu trình bày</Label>
+                <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Mẫu trình bày">
+                  {HERO_TPLS.map((t) => (
+                    <button key={t.id} type="button" role="radio" aria-checked={v.tpl === t.id} title={t.note} onClick={() => set("tpl", t.id)}
+                      className="rounded-md border px-2 py-2 text-left transition" style={v.tpl === t.id ? { borderColor: INK, background: "#EEF1FF", boxShadow: `inset 0 0 0 1px ${INK}` } : { borderColor: LINE, background: "#fff" }}>
+                      <span className="block text-sm font-semibold" style={{ color: v.tpl === t.id ? INK : TEXT }}>{t.name}</span>
+                      <span className="mt-0.5 block text-[11px] leading-snug" style={{ color: MUTE }}>{t.note}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {v.tpl !== 1 && (
+                <>
+                  <div>
+                    <Label>Màu nhấn</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {HERO_TPL_COLORS.map((c) => (
+                        <button key={c} type="button" aria-label={"Màu " + c} aria-pressed={v.color === c} onClick={() => set("color", c)}
+                          className="h-8 w-8 rounded-full transition" style={{ background: c, boxShadow: v.color === c ? `0 0 0 2px #fff, 0 0 0 4px ${INK}` : "none" }} />
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <Label>{v.tpl === 2 ? "Thông số nổi bật (tối đa 3 dòng)" : "3 ý nổi bật (mỗi dòng 1 ý)"}</Label>
+                    <textarea rows={3} value={h.points || ""} onChange={(e) => set("points", e.target.value)} placeholder={v.autoPoints || (v.tpl === 2 ? "Tấm nền | IPS\nTần số | 100Hz\nĐộ phân giải | Full HD" : "Bản quyền vĩnh viễn\nXuất hoá đơn VAT\nHỗ trợ cài đặt từ xa")} className={field} style={{ borderColor: LINE }} />
+                    <p className="mt-1 text-xs" style={{ color: MUTE }}>Để trống thì lấy 3 thông số đầu của sản phẩm. Dạng "Nhãn | Giá trị" hoặc chỉ ghi 1 ý.</p>
+                  </div>
+                </>
+              )}
               <div>
                 <Label>Tên hiện to</Label>
                 <input value={h.title || ""} onChange={(e) => set("title", e.target.value)} placeholder={v.autoTitle || "Tự lấy theo sản phẩm"} className={field} style={{ borderColor: LINE }} />

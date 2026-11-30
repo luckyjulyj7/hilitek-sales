@@ -1,0 +1,20 @@
+/* Trang sửa sản phẩm web: tên nổi bật, ô nhập dễ phân biệt với chữ hướng dẫn */
+.we-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:fit-content;max-width:100%;margin:0;padding:3px 12px;font-size:19px;font-weight:700;line-height:1.35;color:#1E2A8A;background:#FFF3B0;border:2px solid #1E2A8A;border-radius:8px}
+@media (max-width:640px){.we-title{font-size:17px;padding:3px 10px}}
+.we-card{border-color:#DCE1EE!important}
+.we-card>p.text-base,.we-card>div>p.text-base,.we-card>div>span.text-base,.we-card>div:first-child>p.font-semibold{display:flex;align-items:center;gap:8px;color:#1E2A8A!important;font-weight:700}
+.we-card>p.text-base::before,.we-card>div>p.text-base::before,.we-card>div>span.text-base::before{content:"";width:4px;height:18px;border-radius:2px;background:#F7C600;flex:none}
+/* nhãn ô: đậm, màu xanh Hili */
+.we-card label>span:first-child,.we-card .block>span:first-child{color:#1E2A8A!important;opacity:1!important;font-size:12.5px;font-weight:600}
+/* chữ hướng dẫn: nhạt, nghiêng nhẹ để tách khỏi nội dung */
+.we-card label>span.opacity-60,.we-card span.opacity-60{color:#7B8194;opacity:1!important;font-style:italic}
+/* ô nhập: nền xanh rất nhạt + viền rõ, bấm vào thì trắng viền xanh */
+.we-card input:not([type=checkbox]):not([type=radio]):not([type=color]),.we-card textarea,.we-card select,.we-card .ql-container{background:#F5F7FD!important;border:1px solid #C9D1E6!important;color:#111827}
+.we-card input:not([type=checkbox]):not([type=radio]):not([type=color]):focus,.we-card textarea:focus,.we-card select:focus{background:#fff!important;border-color:#1E2A8A!important;box-shadow:0 0 0 3px rgba(30,42,138,.12)}
+.we-card input:not([type=checkbox]):not([type=radio]):not([type=color]):disabled,.we-card input:not([type=checkbox]):not([type=radio]):not([type=color])[readonly]{border-style:dashed!important;cursor:not-allowed;background:#EEF0F4!important;color:#4B5563}
+.we-card .ql-container:focus-within{background:#fff!important;border-color:#1E2A8A!important}
+.we-card .ql-toolbar{background:#EEF1FA;border-color:#C9D1E6!important}
+.we-dims{display:flex;align-items:flex-start;gap:8px}
+.we-dims label{flex:1;min-width:0;display:block}
+.we-dims small{display:block;margin-top:2px;font-size:11px;color:#7B8194;text-align:center}
+.we-dims>span{padding-top:9px;color:#9CA3AF;font-weight:600}

@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatVND } from "../lib/format.js";
 import { HERO_BRAND_LOGOS, HOME_HERO, heroShortName as shortName } from "../config.js";
 import "./hero-film.css";
+import { HeroSlide2, HeroSlide3, HERO_TPL_COLORS } from "./HeroTemplates.jsx";
 
 const MS = 5200;
 const COLORS = [["#0B1140", "#2C3FD0"], ["#101A5C", "#3A6BE0"], ["#1E2A8A", "#5468F0"], ["#0E1650", "#2C8FD0"]];
@@ -36,6 +37,9 @@ export default function HeroFilm({ products, navigate }) {
           tail: parts.length > 1 ? parts[parts.length - 1] : "",
           word: parts[0], logo: s.logo || HERO_BRAND_LOGOS[String(s.p.brand || "").toLowerCase()] || "", sub: (s.sub && s.sub.trim()) || s.p.category || "",
           bg: COLORS[k % COLORS.length][0], glow: COLORS[k % COLORS.length][1],
+          // Mẫu trình bày của vị trí này (1, 2, 3) và màu nhấn cho mẫu 2/3.
+          tpl: [2, 3].includes(Number(s.tpl)) ? Number(s.tpl) : 1,
+          color: /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : HERO_TPL_COLORS[k % HERO_TPL_COLORS.length],
         };
       });
     },
@@ -58,12 +62,13 @@ export default function HeroFilm({ products, navigate }) {
   const cur = slides[Math.min(i, n - 1)];
   const open = (to) => (e) => { e.preventDefault(); navigate(to.slice(1)); };
   const all = "/danh-muc";
+  const tall = slides.some((s) => s.tpl !== 1);
 
   return (
     <>
       <section
-        className="hf" aria-roledescription="carousel" aria-label="Sản phẩm nổi bật"
-        style={{ "--bg": cur.bg, "--glow": cur.glow, "--ms": `${MS}ms` }}
+        className={`hf${cur.tpl !== 1 ? " t" + cur.tpl : ""}${tall ? " tall" : ""}`} aria-roledescription="carousel" aria-label="Sản phẩm nổi bật"
+        style={{ "--bg": cur.bg, "--glow": cur.glow, "--ms": `${MS}ms`, "--tint": cur.color + "40" }}
         onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
         onFocus={() => setHold(true)} onBlur={() => setHold(false)}
         onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
@@ -73,6 +78,11 @@ export default function HeroFilm({ products, navigate }) {
         }}
       >
         {slides.map((s, k) => (
+          s.tpl !== 1 ? (
+            <div key={s.key} className={"hf-s" + (k === i ? " on" : "")} aria-hidden={k !== i} style={{ "--c1": s.color }}>
+              {s.tpl === 2 ? <HeroSlide2 s={s} active={k === i} open={open} /> : <HeroSlide3 s={s} k={k} n={n} active={k === i} open={open} />}
+            </div>
+          ) :
           <div key={s.key} className={"hf-s" + (k === i ? " on" : "")} aria-hidden={k !== i}>
             <div className="hf-word">{s.word}</div>
             {s.logo && <img className="hf-logo" src={s.logo} alt={s.p.brand || ""} />}
