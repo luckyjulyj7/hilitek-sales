@@ -568,6 +568,9 @@ export const HOME_TITLES = {
  *   image  : trống thì ô giá tự lấy ảnh sản phẩm của nhóm
  */
 const gl = (g) => "/danh-muc?group=" + encodeURIComponent(g);
+// Tuỳ chọn chung của khối danh mục: chiều cao mỗi hàng lưới trên máy tính (px).
+export const HOME_TILES_OPT = { rowH: 176 };
+
 export const HOME_TILES = [
   { id: "t-man-hinh", title: "Màn hình", sub: "Gaming và văn phòng", href: gl("Màn hình"), image: "/home/cut-monitor.webp", style: "cut", tone: "light", price: "re:màn hình" },
   { id: "t-ban-phim", title: "Bàn phím", sub: "Cơ, không dây, văn phòng", href: gl("Bàn phím"), image: "/home/cut-echo96.webp", style: "cut", tone: "light", price: "re:bàn phím" },

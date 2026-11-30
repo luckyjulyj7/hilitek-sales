@@ -1,4 +1,4 @@
-import { HOME_HERO, HOME_TILES, HOME_TITLES, SITE, FLASH_SALE, HOME_POSTERS, HOME_SECTIONS, COLLECTIONS, PRODUCT_SIDEBAR, CHECKOUT, PAGES, MENU, LANDINGS, COUPONS, LOYALTY, CHAT, rebuildCatToGroup } from "../config.js";
+import { HOME_HERO, HOME_TILES, HOME_TITLES, SITE, FLASH_SALE, HOME_POSTERS, HOME_SECTIONS, COLLECTIONS, PRODUCT_SIDEBAR, CHECKOUT, PAGES, MENU, LANDINGS, COUPONS, LOYALTY, CHAT, HOME_TILES_OPT, rebuildCatToGroup } from "../config.js";
 
 import { applyHandheld } from "../data/handhelds.js";
 
@@ -81,10 +81,12 @@ export function applyWebConfig(cfg) {
     cfg.HOME_HERO.forEach((h) => HOME_HERO.push(h));
   }
 
-  // HOME_TILES (khối danh mục trang chủ) — thay nguyên mảng, chỉ nhận khi đủ 8 ô.
-  if (Array.isArray(cfg.HOME_TILES) && cfg.HOME_TILES.length === HOME_TILES.length) {
-    cfg.HOME_TILES.forEach((t, i) => { HOME_TILES[i] = t; });
+  // HOME_TILES (khối danh mục trang chủ) — thay nguyên mảng, nhận từ 1 đến 16 ô (bố cục tự do).
+  if (Array.isArray(cfg.HOME_TILES) && cfg.HOME_TILES.length >= 1 && cfg.HOME_TILES.length <= 16) {
+    HOME_TILES.length = 0;
+    cfg.HOME_TILES.forEach((t) => t && typeof t === "object" && HOME_TILES.push(t));
   }
+  if (cfg.HOME_TILES_OPT && typeof cfg.HOME_TILES_OPT === "object") Object.assign(HOME_TILES_OPT, cfg.HOME_TILES_OPT);
 
   applyHandheld(cfg.HANDHELD);
 

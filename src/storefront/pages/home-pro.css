@@ -149,6 +149,17 @@ html.hili-dark .nl-band button { background: #F7C600; color: #060A2A; }
 .hc .hk { font-size: clamp(4px, .9vw, 9px); padding: clamp(14px, 2vw, 26px) 12px clamp(18px, 2.4vw, 30px); }
 .hc .hk-plate { max-width: 620px; }
 
+/* Khối danh mục: chiều cao hàng chỉnh được; bố cục tự do xếp theo cỡ từng ô (w cột x h hàng) */
+@media (min-width: 1024px) {
+  .hc-grid { grid-auto-rows: var(--rowh, 176px); }
+  .hc-grid.free { grid-auto-flow: row dense; }
+  .hc-grid.free > .hc-free { grid-column: span var(--w) / span var(--w); grid-row: span var(--h) / span var(--h); }
+  .hc-free.hc-small h3 { max-width: 58%; }
+  .hc-free.hc-small p, .hc-free.hc-wide p { max-width: 52%; }
+  .hc-free.hc-wide h3 { max-width: 56%; }
+}
+@media (max-width: 1023.98px) { .hc-grid.free > .hc-free { grid-column: span var(--mw) / span var(--mw); } }
+
 /* ===== Điện thoại & máy tính bảng: gọn, ít cuộn ===== */
 @media (max-width: 1023.98px) {
   /* Ô danh mục: ảnh nằm góc phải dưới, cùng một kiểu cho mọi ô */

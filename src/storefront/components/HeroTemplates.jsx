@@ -1,7 +1,7 @@
 // Hai mẫu thêm cho màn trình chiếu đầu trang chủ (mẫu 1 nằm sẵn trong HeroFilm.jsx).
 // Mẫu 2 "Sân khấu sáng": phòng chụp nền sáng, đèn rọi, sản phẩm đứng trên bục trưng bày, thông số hiện lần lượt. Hợp laptop, màn hình, giá đỡ.
 // Mẫu 3 "Chia đôi cắt chéo": mảng màu trượt chéo, số thứ tự lớn, 3 ý nổi bật. Hợp phần mềm, phụ kiện, combo.
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { formatVND } from "../lib/format.js";
 import "./hero-tpl.css";
@@ -47,6 +47,9 @@ function Buttons({ s, active, open, cls }) {
 export function HeroSlide2({ s, active, open }) {
   const pts = heroPoints(s, s.p);
   const [gap, setGap] = useState(0);
+  const imgRef = useRef(null);
+  // Ảnh đã có sẵn trong bộ nhớ trình duyệt có thể tải xong trước khi gắn onLoad: đo lại ngay khi hiện.
+  useEffect(() => { const el = imgRef.current; if (s.cut && el && el.complete && el.naturalWidth) setGap(bottomGap(el)); }, [s.cut, s.img, active]);
   const pct = off(s.p);
   return (
     <>
@@ -54,7 +57,7 @@ export function HeroSlide2({ s, active, open }) {
       <div className="ht2-stage">
         <div className="ht2-beam" />
         <div className="ht2-pod"><div className="ht2-top" /></div>
-        <div className="ht2-prod"><img className={"ht2-img" + (s.cut ? "" : " plain")} src={s.img} alt={s.p.name} style={gap ? { marginBottom: -gap } : undefined} onLoad={(e) => s.cut && setGap(bottomGap(e.currentTarget))} /></div>
+        <div className="ht2-prod"><img className={"ht2-img" + (s.cut ? "" : " plain")} src={s.img} alt={s.p.name} ref={imgRef} style={gap ? { marginBottom: -gap } : undefined} onLoad={(e) => s.cut && setGap(bottomGap(e.currentTarget))} /></div>
         <div className="ht2-shine" />
       </div>
       {pct >= 3 && <div className="ht2-badge"><div>-{pct}%<small>Giá tốt</small></div></div>}

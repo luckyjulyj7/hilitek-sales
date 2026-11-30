@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
-import { ImageOff, Upload, RotateCcw, Check, Link2, Move } from "lucide-react";
+import { ImageOff, Upload, RotateCcw, Check, Link2, Move, Plus, Trash2, Copy, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { HOME_TILES as DEFAULT_TILES, HOME_TITLES as DEFAULT_TITLES } from "./storefront/config.js";
 import { uploadProductImage } from "./lib/mediaUpload.js";
+import { LEGACY_AREAS, isFree, sizeOf, toFree, simulate, MAX_TILES, ROW_H } from "./storefront/lib/tileLayout.js";
 
 const INK = "#1E2A8A";
 const TEXT = "#111827";
@@ -10,8 +11,10 @@ const PAPER = "#F6F7FB";
 const RUST = "#C62828";
 const GOLD = "#F7C600";
 
-// Vị trí 8 ô trên lưới 12 cột x 4 hàng của trang chủ (giống hệt web khách).
-const AREAS = ["1/1/3/6", "1/6/2/13", "2/6/4/9", "2/9/3/13", "3/9/5/13", "3/1/4/6", "4/1/5/5", "4/5/5/9"];
+// Vị trí 8 ô gốc trên lưới 12 cột (giống hệt web khách). Bố cục tự do thì xếp theo cỡ từng ô.
+const AREAS = LEGACY_AREAS;
+const WIDTHS = [[3, "1/4"], [4, "1/3"], [5, "5/12"], [6, "1/2"], [7, "7/12"], [8, "2/3"], [9, "3/4"], [12, "Cả hàng"]];
+const HEIGHTS = [[1, "1 hàng"], [2, "2 hàng"], [3, "3 hàng"]];
 const TONES = [
   ["light", "Trắng", "#FFFFFF", TEXT],
   ["dark", "Xanh đen", "#060A2A", "#FFFFFF"],
@@ -41,7 +44,7 @@ function Mock({ t, selected, over, onPick, drag }) {
       onClick={onPick}
       className="relative overflow-hidden rounded-lg text-left transition"
       style={{
-        gridArea: t._area, background: bg, color: fg, cursor: "grab",
+        ...(t._area ? { gridArea: t._area } : { gridColumn: `span ${t._w} / span ${t._w}`, gridRow: `span ${t._h} / span ${t._h}` }), background: bg, color: fg, cursor: "grab",
         boxShadow: selected ? `0 0 0 3px ${INK}` : over ? `0 0 0 3px ${GOLD}` : `inset 0 0 0 1px ${LINE}`,
         opacity: over ? 0.85 : 1,
       }}
@@ -59,6 +62,7 @@ function Mock({ t, selected, over, onPick, drag }) {
         <span className="absolute bottom-1 right-1.5 rounded px-1 text-[10px]" style={{ background: "rgba(0,0,0,.08)" }}>ảnh tự lấy</span>
       )}
       <span className="relative z-10 block px-2 pt-1.5 text-[12px] font-bold leading-tight" style={{ maxWidth: "62%" }}>{t.title || "Chưa đặt tên"}</span>
+      <span className="absolute bottom-1 left-1.5 z-10 rounded px-1 text-[10px] font-semibold tabular-nums" style={{ background: "rgba(255,255,255,.85)", color: INK }}>{t._n}{t._w ? ` · ${t._w}×${t._h}` : ""}</span>
       {selected && <span className="absolute left-1 top-1 hidden" />}
     </button>
   );
@@ -74,8 +78,11 @@ function Label({ children, hint }) {
 }
 
 export default function HomeTilesEditor({ webConfig, setWebConfig, menu, landings, notify, collections }) {
-  const saved = Array.isArray(webConfig.HOME_TILES) && webConfig.HOME_TILES.length === DEFAULT_TILES.length ? webConfig.HOME_TILES : null;
-  const tiles = useMemo(() => DEFAULT_TILES.map((d, i) => ({ ...d, ...((saved && saved[i]) || {}) })), [saved]);
+  const saved = Array.isArray(webConfig.HOME_TILES) && webConfig.HOME_TILES.length >= 1 ? webConfig.HOME_TILES : null;
+  const tiles = useMemo(() => (saved ? saved.map((x, i) => ({ ...(DEFAULT_TILES.find((d) => d.id === x.id) || DEFAULT_TILES[i] || {}), ...x })) : DEFAULT_TILES), [saved]);
+  const free = isFree(tiles);
+  const sim = useMemo(() => simulate(free ? tiles : toFree(tiles)), [tiles, free]);
+  const rowH = Math.min(ROW_H.max, Math.max(ROW_H.min, Number(webConfig.HOME_TILES_OPT?.rowH) || ROW_H.def));
   const titles = { ...DEFAULT_TITLES, ...(webConfig.HOME_TITLES || {}) };
   const [sel, setSel] = useState(0);
   const [dragFrom, setDragFrom] = useState(-1);
@@ -94,8 +101,32 @@ export default function HomeTilesEditor({ webConfig, setWebConfig, menu, landing
     setSel(b);
   };
   const setTitle = (k, v) => setWebConfig((x) => ({ ...x, HOME_TITLES: { ...(x.HOME_TITLES || {}), [k]: v } }));
-  const resetTile = () => commit(tiles.map((x, i) => (i === sel ? { ...DEFAULT_TILES.find((d) => d.id === x.id) || DEFAULT_TILES[i] } : x)));
-  const resetAll = () => setWebConfig((x) => { const y = { ...x }; delete y.HOME_TILES; delete y.HOME_TITLES; return y; });
+  const resetTile = () => commit(tiles.map((x, i) => (i === sel ? { ...(DEFAULT_TILES.find((d) => d.id === x.id) || x), ...(x.w ? { w: x.w, h: x.h } : {}) } : x)));
+  const resetAll = () => { if (window.confirm("Khôi phục 8 ô mặc định? Các ô K đã thêm hoặc sửa sẽ mất.")) { setWebConfig((x) => { const y = { ...x }; delete y.HOME_TILES; delete y.HOME_TITLES; delete y.HOME_TILES_OPT; return y; }); setSel(0); } };
+  // Đổi cỡ, thêm, bớt ô: chuyển sang bố cục tự do (giữ nguyên hình hiện tại), rồi mới sửa.
+  // Bố cục gốc đổi chỗ ô 5 và 6 khi chuyển, nên vị trí đang chọn cũng đổi theo.
+  const freeIdx = (i) => (free ? i : i === 4 ? 5 : i === 5 ? 4 : i);
+  const commitFree = (fn) => commit(fn(toFree(tiles)));
+  const setSize = (k, v) => { const j = freeIdx(sel); commitFree((a) => a.map((x, i) => (i === j ? { ...x, [k]: v } : x))); setSel(j); };
+  const addTile = () => {
+    if (tiles.length >= MAX_TILES) return;
+    commitFree((a) => [...a, { id: "t-" + Date.now().toString(36), title: "Ô mới", sub: "", href: "/danh-muc", image: "", style: "cut", tone: "light", price: "", w: 4, h: 1 }]);
+    setSel(tiles.length); setCustom(false);
+  };
+  const dupTile = () => {
+    if (tiles.length >= MAX_TILES) return;
+    const j = freeIdx(sel);
+    commitFree((a) => { const n = [...a]; n.splice(j + 1, 0, { ...a[j], id: "t-" + Date.now().toString(36), title: (a[j].title || "") + " (bản sao)" }); return n; });
+    setSel(j + 1);
+  };
+  const delTile = () => {
+    if (tiles.length <= 1 || !window.confirm(`Xoá ô "${t.title || "chưa đặt tên"}" khỏi trang chủ?`)) return;
+    const j = freeIdx(sel);
+    commitFree((a) => a.filter((_, i) => i !== j));
+    setSel(Math.max(0, j - 1));
+  };
+  const setRowH = (v) => setWebConfig((x) => ({ ...x, HOME_TILES_OPT: { ...(x.HOME_TILES_OPT || {}), rowH: v } }));
+  const [cw, ch] = free ? sizeOf(t, sel) : sizeOf(toFree(tiles)[freeIdx(sel)], freeIdx(sel));
 
   const upload = async (file, slot) => {
     if (!file) return;
@@ -171,25 +202,61 @@ export default function HomeTilesEditor({ webConfig, setWebConfig, menu, landing
             <div className="text-sm font-semibold" style={{ color: TEXT }}>Khối danh mục: bấm một ô để sửa, kéo ô này thả lên ô kia để đổi chỗ</div>
             <div className="text-xs" style={{ color: "#6B7280" }}>Hình thu nhỏ bên dưới giống bố cục ngoài web khách.</div>
           </div>
-          <button type="button" onClick={resetAll} className="inline-flex items-center gap-1 text-xs underline" style={{ color: RUST }}><RotateCcw size={12} /> Khôi phục mặc định cả khối</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={addTile} disabled={tiles.length >= MAX_TILES} className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white disabled:opacity-40" style={{ background: INK }}><Plus size={15} /> Thêm ô</button>
+            <button type="button" onClick={resetAll} className="inline-flex items-center gap-1 text-xs underline" style={{ color: RUST }}><RotateCcw size={12} /> Khôi phục mặc định cả khối</button>
+          </div>
         </div>
-        <div className="grid gap-1.5 rounded-xl p-2" style={{ gridTemplateColumns: "repeat(12,minmax(0,1fr))", gridAutoRows: "clamp(40px,6vw,60px)", background: PAPER, border: `1px solid ${LINE}` }}>
-          {tiles.map((x, i) => (
-            <Mock key={x.id || i} t={{ ...x, _area: AREAS[i] }} selected={i === sel} over={i === dragOver && dragFrom !== i} onPick={() => { setSel(i); setCustom(false); }} drag={dragFor(i)} />
-          ))}
+        <div className="mb-2 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg px-3 py-2 text-xs" style={{ background: "#fff", border: `1px solid ${LINE}` }}>
+          <span style={{ color: TEXT }}><b>{tiles.length}</b> ô · lưới <b>{sim.rows}</b> hàng × 12 cột</span>
+          {sim.empty > 0
+            ? <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "#B45309" }}><AlertTriangle size={13} /> Còn trống {sim.empty} ô lưới, chỉnh rộng/cao các ô cho khít</span>
+            : <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "#15803D" }}><CheckCircle2 size={13} /> Lưới khít, không có chỗ trống</span>}
+          <label className="ml-auto flex items-center gap-2" style={{ color: TEXT }}>
+            Chiều cao mỗi hàng
+            <input type="range" min={ROW_H.min} max={ROW_H.max} step={4} value={rowH} onChange={(e) => setRowH(Number(e.target.value))} style={{ accentColor: INK, width: 140 }} aria-label="Chiều cao mỗi hàng" />
+            <b className="w-12 tabular-nums">{rowH}px</b>
+          </label>
+        </div>
+        <div className="grid gap-1.5 rounded-xl p-2" style={{ gridTemplateColumns: "repeat(12,minmax(0,1fr))", gridAutoRows: `calc(clamp(40px,6vw,60px) * ${rowH / ROW_H.def})`, gridAutoFlow: free ? "row dense" : undefined, background: PAPER, border: `1px solid ${LINE}` }}>
+          {tiles.map((x, i) => {
+            const [w, h] = free ? sizeOf(x, i) : [0, 0];
+            return <Mock key={x.id || i} t={{ ...x, _n: i + 1, ...(free ? { _w: w, _h: h } : { _area: AREAS[i] }) }} selected={i === sel} over={i === dragOver && dragFrom !== i} onPick={() => { setSel(i); setCustom(false); }} drag={dragFor(i)} />;
+          })}
         </div>
       </div>
 
       <div className="rounded-xl p-4 md:p-5" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="text-base font-semibold" style={{ color: TEXT }}>Đang sửa ô {sel + 1}: {t.title || "Chưa đặt tên"}</div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Move size={14} style={{ color: "#6B7280" }} />
             <select value="" onChange={(e) => swap(sel, Number(e.target.value))} className="rounded-md border bg-white px-2 py-1.5 text-xs" style={{ borderColor: LINE }}>
               <option value="">Đổi chỗ với ô…</option>
               {tiles.map((x, i) => i !== sel && <option key={i} value={i}>{i + 1}. {x.title}</option>)}
             </select>
             <button type="button" onClick={resetTile} className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs" style={{ borderColor: LINE, color: TEXT }}><RotateCcw size={12} /> Về mặc định</button>
+            <button type="button" onClick={dupTile} disabled={tiles.length >= MAX_TILES} className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs disabled:opacity-40" style={{ borderColor: LINE, color: TEXT }}><Copy size={12} /> Nhân bản</button>
+            <button type="button" onClick={delTile} disabled={tiles.length <= 1} className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs disabled:opacity-40" style={{ borderColor: LINE, color: RUST }}><Trash2 size={12} /> Xoá ô</button>
+          </div>
+        </div>
+
+        <div className="mb-5 rounded-lg p-3" style={{ background: PAPER, border: `1px solid ${LINE}` }}>
+          <Label hint="Trên máy tính lưới có 12 cột. Điện thoại: ô rộng từ 3/4 trở lên chiếm cả hàng, còn lại 2 ô một hàng.">Kích thước ô</Label>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-semibold" style={{ color: INK }}>Rộng</span>
+              {WIDTHS.map(([v, l]) => (
+                <button key={v} type="button" onClick={() => setSize("w", v)} className="rounded-md px-2.5 py-1.5 text-xs font-semibold" style={chip(cw === v)} title={`${v} cột`}>{l}</button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-semibold" style={{ color: INK }}>Cao</span>
+              {HEIGHTS.map(([v, l]) => (
+                <button key={v} type="button" onClick={() => setSize("h", v)} className="rounded-md px-2.5 py-1.5 text-xs font-semibold" style={chip(ch === v)}>{l}</button>
+              ))}
+            </div>
+            <span className="text-xs tabular-nums" style={{ color: "#6B7280" }}>Đang: {cw} cột × {ch} hàng</span>
           </div>
         </div>
 
@@ -284,7 +351,7 @@ export default function HomeTilesEditor({ webConfig, setWebConfig, menu, landing
           </div>
         </div>
       </div>
-      <p className="text-xs" style={{ color: "#6B7280" }}>Thay đổi tự lưu. Ô nào chưa chỉnh thì web giữ nguyên bản mặc định.</p>
+      <p className="text-xs" style={{ color: "#6B7280" }}>Thay đổi tự lưu. Tối đa {MAX_TILES} ô. Web khách cập nhật khi tải lại trang.</p>
     </div>
   );
 }

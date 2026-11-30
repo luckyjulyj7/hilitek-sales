@@ -55,6 +55,8 @@ import { VatReport, ChannelReport } from "./admin/ReportExtras.jsx";
 import { buildPOHTML, buildSupplierDebtHTML } from "./admin/poPrint.js";
 import "./admin/webEditor.css";
 import ChatFaqEditor from "./admin/ChatFaqEditor.jsx";
+import PosterEditor from "./admin/PosterEditor.jsx";
+import { FlashSaleEditor, CouponsEditor as CouponsEditorPro, LoyaltyEditor } from "./admin/PromoEditors.jsx";
 import QuickFill, { suggestSeo } from "./admin/QuickFill.jsx";
 import { useShortcuts, ShortcutHelp, useQuickEvent, QuickAddMenu } from "./admin/Shortcuts.jsx";
 import { normalizeChanh, ChanhFields, ChanhLine, chanhLabelRows, buildChanhSlipHTML, hasChanh } from "./admin/ChanhSlip.jsx";
@@ -15788,7 +15790,7 @@ function WebsiteSection({ products, setProducts, orders, webConfig, setWebConfig
       <TabBar tabs={subs} value={sub} onChange={pickSub} />
       {sub === "products" && <WebProducts backSignal={listKey} products={products} setProducts={setProducts} suppliers={suppliers} categories={categories} brands={brands} currentUser={currentUser} addLog={addLog} webConfig={webConfig} focusProductId={navTarget?.type === "webproduct" ? navTarget.id : null} initialPublishedFrom={navTarget?.type === "webproducts-daterange" ? navTarget.from : null} initialPublishedTo={navTarget?.type === "webproducts-daterange" ? navTarget.to : null} onFocusHandled={onFocusHandled} goToInventoryProductEdit={goToInventoryProductEdit} />}
       {sub === "orders" && <WebOrders orders={orders} onOpenOrder={onOpenOrder} />}
-      {sub !== "products" && sub !== "orders" && <WebConfigForm section={sub} webConfig={webConfig} setWebConfig={setWebConfig} setProducts={setProducts} addLog={addLog} products={products} categories={categories} />}
+      {sub !== "products" && sub !== "orders" && <WebConfigForm section={sub} webConfig={webConfig} setWebConfig={setWebConfig} setProducts={setProducts} addLog={addLog} products={products} categories={categories} orders={orders} />}
     </div>
   );
 }
@@ -17896,7 +17898,7 @@ const WEB_CONFIG_PANES = {
   settings: [["contact", "Liên hệ"], ["bank", "Tài khoản ngân hàng"], ["chat", "Chat hỏi nhanh"]],
 };
 
-function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, products, categories }) {
+function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, products, categories, orders }) {
   const panes = WEB_CONFIG_PANES[section] || [];
   const [paneBySection, setPaneBySection] = useState({});
   const pane = paneBySection[section] || panes[0]?.[0];
@@ -18050,32 +18052,12 @@ function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, 
       </section>
 
       <section hidden={pane !== "loyalty"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
-        <h3 className="text-base font-semibold mb-4" style={{ color: TEXT }}>Điểm tích luỹ khách hàng</h3>
-        <label className="flex items-center gap-2 text-sm mb-3">
-          <input type="checkbox" checked={!!LOY.enabled} onChange={(e) => setLoyalty("enabled", e.target.checked)} />
-          Bật tích điểm — cộng theo số điện thoại đặt hàng, tính tự động từ đơn "Hoàn thành" (không tính đơn đang xử lý/đã huỷ)
-        </label>
-        {LOY.enabled && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Tỷ lệ tích điểm" hint="Cứ chi số tiền này (sau chiết khấu, chưa gồm phí ship) thì được 1 điểm">
-              <div className="flex items-center gap-2">
-                <MoneyInput className={inputCls} style={{ borderColor: LINE }} value={LOY.rateVnd} onChange={(v) => setLoyalty("rateVnd", v)} />
-                <span className="text-xs opacity-60 whitespace-nowrap">đ = 1 điểm</span>
-              </div>
-            </Field>
-            <Field label="Giá trị đơn tối thiểu để tích điểm" hint="Đơn nhỏ hơn mức này sẽ không được tích điểm">
-              <MoneyInput className={inputCls} style={{ borderColor: LINE }} value={LOY.minOrderValue} onChange={(v) => setLoyalty("minOrderValue", v)} />
-            </Field>
-          </div>
-        )}
-        <p className="text-xs opacity-60 mt-2">
-          Khách xem điểm tại trang "Điểm tích luỹ" trên web (tra theo SĐT). Admin xem/điều chỉnh tay điểm của từng khách trong mục Khách hàng.
-        </p>
+        <LoyaltyEditor webConfig={c} setWebConfig={setWebConfig} />
       </section>
 
       <section hidden={pane !== "coupons"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
-        <h3 className="text-base font-semibold mb-4" style={{ color: TEXT }}>Mã giảm giá <span className="text-xs opacity-60">(khách nhập ở trang giỏ hàng → chiết khấu đơn)</span></h3>
-        <CouponsEditor webConfig={webConfig} setWebConfig={setWebConfig} />
+        <h3 className="text-base font-semibold mb-3" style={{ color: TEXT }}>Mã giảm giá</h3>
+        <CouponsEditorPro webConfig={c} setWebConfig={setWebConfig} orders={orders} />
       </section>
 
       <section hidden={pane !== "menu"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
@@ -18084,44 +18066,7 @@ function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, 
       </section>
 
       <section hidden={pane !== "flash"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
-        <h3 className="text-base font-semibold mb-4" style={{ color: TEXT }}>Flash Sale <span className="text-xs opacity-60">(khối nổi bật dưới dải đếm ngược — viền đỏ, nhãn ⚡)</span></h3>
-        <label className="flex items-center gap-2 text-sm mb-3">
-          <input type="checkbox" checked={FS.enabled !== false} onChange={(e) => setFlash("enabled", e.target.checked)} /> Bật khối Flash Sale trên trang chủ
-        </label>
-        <div className="p-3 rounded-md text-xs mb-3" style={{ background: `${BLUE}0D`, border: `1px solid ${BLUE}` }}>
-          Sản phẩm <b>chọn tay</b> luôn đứng đầu: mở <b>Website → Sản phẩm web</b>, sửa 1 sản phẩm rồi tick
-          <b> “⚡ Đưa vào khối Flash Sale”</b>. Chọn tay chưa đủ thì web <b>tự bù</b> hàng còn, có ảnh, giảm nhiều nhất (mỗi danh mục tối đa 2 món).
-        </div>
-        <div className="flex flex-wrap items-center gap-3 mb-3 text-sm">
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={FS.autoFill !== false} onChange={(e) => setFlash("autoFill", e.target.checked)} /> Tự bù sản phẩm giảm giá nhiều cho đủ
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="number" min={2} max={40} value={FS.minCount ?? 10} disabled={FS.autoFill === false}
-              onChange={(e) => setFlash("minCount", Math.max(2, Math.min(40, Number(e.target.value) || 10)))} className="w-20 border rounded-md py-1.5 px-2 text-sm disabled:opacity-50" style={{ borderColor: LINE }} />
-            sản phẩm
-          </label>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Tiêu đề">{ip(FS.title, (v) => setFlash("title", v), "Flash Sale")}</Field>
-          <Field label="Kết thúc lúc" hint="Bỏ trống = tự đặt +2 ngày">
-            <input type="datetime-local" value={FS.endsAt || ""} onChange={(e) => setFlash("endsAt", e.target.value)} className={inputCls} style={{ borderColor: LINE }} />
-          </Field>
-          <Field label="Số sản phẩm tối đa">
-            <input type="number" min={2} max={40} value={FS.limit ?? 12}
-              onChange={(e) => setFlash("limit", Math.max(2, Math.min(40, Number(e.target.value) || 12)))} className={inputCls} style={{ borderColor: LINE }} />
-          </Field>
-          <Field label="Kiểu hiển thị">
-            <select value={FS.layout || "carousel"} onChange={(e) => setFlash("layout", e.target.value)} className={inputCls} style={{ borderColor: LINE }}>
-              {HOME_SECTION_LAYOUTS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
-          </Field>
-          <Field label="Sắp xếp">
-            <select value={FS.sort || "discount"} onChange={(e) => setFlash("sort", e.target.value)} className={inputCls} style={{ borderColor: LINE }}>
-              {HOME_SECTION_SORTS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
-          </Field>
-        </div>
+        <FlashSaleEditor webConfig={c} setWebConfig={setWebConfig} products={products} setProducts={setProducts} flashCat={WEB_FLASH_CAT} displayImage={displayImage} />
       </section>
 
       <section hidden={pane !== "tiles"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
@@ -18148,72 +18093,7 @@ function WebConfigForm({ section, webConfig, setWebConfig, setProducts, addLog, 
       </section>
 
       <section hidden={pane !== "posters"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
-        <h3 className="text-base font-semibold mb-4" style={{ color: TEXT }}>Banner trang chủ</h3>
-        <p className="text-xs mb-3" style={{ color: "#6B7280" }}>Dán đường dẫn ảnh và link khi khách bấm vào. Ô link có gợi ý sẵn danh mục và trang nội dung.</p>
-        <datalist id="webPosterLinks">
-          <option value="/danh-muc?sort=discount">Trang danh mục — đang giảm giá</option>
-          {(Array.isArray(c.MENU) && c.MENU.length ? c.MENU : WEB_DEFAULT_MENU).map((g) => (
-            <React.Fragment key={g.group}>
-              <option value={`/danh-muc?group=${encodeURIComponent(g.group)}`}>{`Danh mục: ${g.group}`}</option>
-              {(function flat(nodes, path) {
-                return (nodes || []).flatMap((n) => (n && n.name ? [
-                  <option key={path + n.name} value={`/danh-muc?cat=${encodeURIComponent(n.name)}`}>{`Danh mục: ${path}${n.name}`}</option>,
-                  ...flat(n.subs, path + n.name + " › "),
-                ] : []));
-              })(g.subs, g.group + " › ")}
-            </React.Fragment>
-          ))}
-          {landings.map((l) => (
-            <option key={l.slug} value={`/trang/${l.slug || webSlugify(l.title || "")}`}>{`Trang nội dung: ${l.title || l.slug}`}</option>
-          ))}
-        </datalist>
-        <div className="space-y-3">
-          <div className="rounded-md p-2.5" style={{ background: PAPER, border: `1px solid ${LINE}` }}>
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-sm font-medium" style={{ color: TEXT }}>Banner chính (tự chạy khi có từ 2 ảnh)</span>
-              <button onClick={addHeroSlide} className="text-sm px-3 py-1.5 rounded-md text-white" style={{ background: INK }}>+ Thêm banner</button>
-            </div>
-            {heroSlides.length === 0 && <p className="text-xs opacity-60">Chưa có ảnh — bấm “+ Thêm ảnh”.</p>}
-            {heroSlides.map((s, i) => (
-              <div key={i} className="grid gap-2 mb-2 items-center" style={{ gridTemplateColumns: "96px 1fr 1fr auto" }}>
-                {thumb(s.image)}
-                {ip(s.image, (v) => setHeroSlide(i, "image", v), `/posters/hero-${i + 1}.jpg`)}
-                {hrefIp(s.href, (v) => setHeroSlide(i, "href", v), "/danh-muc?sort=discount")}
-                <div className="flex items-center gap-1">
-                  <button onClick={() => moveHeroSlide(i, -1)} disabled={i === 0} className="text-xs px-1.5 py-1 rounded-md border disabled:opacity-30" style={{ borderColor: LINE }} title="Lên">↑</button>
-                  <button onClick={() => moveHeroSlide(i, 1)} disabled={i === heroSlides.length - 1} className="text-xs px-1.5 py-1 rounded-md border disabled:opacity-30" style={{ borderColor: LINE }} title="Xuống">↓</button>
-                  <button onClick={() => delHeroSlide(i)} className="text-xs px-1.5 py-1" style={{ color: RUST }}>Xoá</button>
-                </div>
-              </div>
-            ))}
-          </div>
-          {[0, 1].map((i) => (
-            <div key={i} className="grid grid-cols-1 sm:grid-cols-[96px_1fr_1fr] gap-3 items-center">
-              {thumb((HP.side || [])[i]?.image)}
-              <Field label={`Poster phụ ${i + 1} — ảnh`}>{ip((HP.side || [])[i]?.image, (v) => setSidePoster(i, "image", v), `/posters/phu-${i + 1}.jpg`)}</Field>
-              <Field label={`Poster phụ ${i + 1} — link`}>{hrefIp((HP.side || [])[i]?.href, (v) => setSidePoster(i, "href", v), "/danh-muc")}</Field>
-            </div>
-          ))}
-          {[0, 1].map((n) => {
-            const strip = HP.strip || [];
-            const i = Math.max(0, strip.length - 2) + n; // web chỉ hiện 2 khối cuối của cột phải
-            return (
-              <div key={n} className="grid grid-cols-1 sm:grid-cols-[96px_1fr_1fr] gap-3 items-center">
-                {thumb(strip[i]?.image)}
-                <Field label={`Khối bên phải ${n + 1} — ảnh`} hint={n === 0 ? "Hai khối cao bằng nhau, tỉ lệ ngang khoảng 2:1 (ví dụ 800 × 400)" : undefined}>{ip(strip[i]?.image, (v) => setStripPoster(i, "image", v), `/posters/banner-${n + 1}.jpg`)}</Field>
-                <Field label={`Khối bên phải ${n + 1} — link`}>{hrefIp(strip[i]?.href, (v) => setStripPoster(i, "href", v), "/danh-muc")}</Field>
-              </div>
-            );
-          })}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3" style={{ borderTop: `1px solid ${LINE}` }}>
-            <Field label="Banner dọc trang sản phẩm — ảnh" hint="Cột phải trang chi tiết sản phẩm · khoảng 300 × 520 px">
-              {ip(PS.banner?.image, (v) => setSideBanner("image", v), "/posters/banner-doc.jpg")}
-            </Field>
-            <Field label="Banner dọc trang sản phẩm — link">
-              {hrefIp(PS.banner?.href, (v) => setSideBanner("href", v), "/danh-muc")}
-            </Field>
-          </div>
-        </div>
+        <PosterEditor webConfig={c} setWebConfig={setWebConfig} menu={Array.isArray(c.MENU) && c.MENU.length ? c.MENU : WEB_DEFAULT_MENU} landings={landings} notify={notify} />
       </section>
 
       <section hidden={pane !== "handheld"} className="p-5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>

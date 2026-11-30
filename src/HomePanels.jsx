@@ -41,8 +41,10 @@ export function ProductPicker({ products, displayImage, onPick, placeholder = "T
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const found = useMemo(() => {
-    const kw = q.trim().toLowerCase();
-    const list = kw ? products.filter((p) => `${fullName(p)} ${p.sku || ""}`.toLowerCase().includes(kw)) : products;
+    // Tìm không dấu, đủ mọi từ ("chuot logi" ra "Chuột Logitech").
+    const fold = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const list = words.length ? products.filter((p) => { const hay = fold(`${fullName(p)} ${p.sku || ""} ${p.code || ""}`); return words.every((w) => hay.includes(w)); }) : products;
     return list.slice(0, 30);
   }, [products, q]);
   return (
@@ -357,7 +359,8 @@ export function HomeTabsEditor({ sections, products, menu, mut, reset, displayIm
   };
   const hand = !!s && (manual || (s.skus || []).length > 0);
   const found = s && !(hand && !(s.skus || []).length) ? tabProducts(s, units, menu) : [];
-  const shown = found.slice(0, 12);
+  const lim = Number(s?.limit) > 0 ? Math.min(24, Number(s.limit)) : 12;
+  const shown = found.slice(0, lim);
   const subs = (() => {
     const flat = (nodes, d = 0) => (nodes || []).flatMap((n) => [{ name: n.name, d }, ...flat(n.subs, d + 1)]);
     const g = s?.group && menu.find((x) => x.group === s.group);
@@ -455,7 +458,11 @@ export function HomeTabsEditor({ sections, products, menu, mut, reset, displayIm
 
           <div className="mt-5 flex items-baseline justify-between gap-2">
             <div className="text-sm font-semibold" style={{ color: TEXT }}>Khách sẽ thấy</div>
-            <div className="text-xs" style={{ color: MUTE }}>{found.length > 12 ? `12 trong ${found.length} sản phẩm` : `${found.length} sản phẩm`}</div>
+            <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: MUTE }}>
+              <span>Hiện tối đa</span>
+              {[6, 8, 12, 16, 20, 24].map((n) => <button key={n} type="button" onClick={() => set({ limit: n })} className="rounded-md px-2 py-0.5 font-semibold" style={{ background: lim === n ? "#EEF1FB" : "#fff", color: lim === n ? INK : TEXT, border: `1px solid ${lim === n ? INK : LINE}` }}>{n}</button>)}
+              <span>· {found.length > lim ? `${lim} trong ${found.length} sản phẩm` : `${found.length} sản phẩm`}</span>
+            </div>
           </div>
           {shown.length === 0
             ? <p className="mt-2 rounded-lg p-6 text-center text-sm" style={{ background: PAPER, color: MUTE }}>{hand ? "Chưa chọn sản phẩm nào. Tìm ở ô phía trên để thêm." : "Không có sản phẩm khớp. Tab trống sẽ tự ẩn ngoài web."}</p>

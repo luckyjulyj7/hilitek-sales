@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import "./home-pro.css";
-import { HOME_POSTERS, HOME_TILES, HOME_TITLES, FLASH_SALE, FLASH_SALE_CATEGORY, homeSectionProducts, tilePick, SITE } from "../config.js";
+import { isFree, sizeOf, ROW_H } from "../lib/tileLayout.js";
+import { HOME_POSTERS, HOME_TILES, HOME_TILES_OPT, HOME_TITLES, FLASH_SALE, FLASH_SALE_CATEGORY, homeSectionProducts, tilePick, SITE } from "../config.js";
 import { formatVND } from "../lib/format.js";
 import NeedForm from "../components/NeedForm.jsx";
 import { resolveLink } from "../router.js";
@@ -70,10 +71,20 @@ const CUT = [
   "absolute right-[3%] top-1/2 h-[82%] w-[38%] -translate-y-1/2 object-contain drop-shadow-[0_10px_10px_rgba(6,10,42,.3)]",
   "absolute right-[3%] top-1/2 h-[82%] w-[38%] -translate-y-1/2 object-contain drop-shadow-[0_10px_10px_rgba(6,10,42,.3)]",
 ];
+// Vị trí ảnh tách nền theo hình dạng ô (bố cục tự do).
+const FREE_CUT = {
+  tall: "absolute bottom-3 left-1/2 max-h-[62%] w-[84%] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_16px_14px_rgba(6,10,42,.3)]",
+  wide: "absolute right-[3%] top-1/2 h-[86%] w-[46%] -translate-y-1/2 object-contain drop-shadow-[0_14px_14px_rgba(6,10,42,.22)]",
+  small: "absolute right-[3%] top-1/2 h-[82%] w-[40%] -translate-y-1/2 object-contain drop-shadow-[0_10px_10px_rgba(6,10,42,.3)]",
+  box: "absolute bottom-0 right-[3%] w-[60%] max-h-[80%] object-contain object-bottom",
+};
 const FAN = [["-rotate-6 z-10", "-mr-[7%]"], ["-rotate-2 z-20", "-mr-[7%]"], ["rotate-2 z-30", "-mr-[7%]"], ["rotate-6 z-40", ""]];
 
 /** Một ô danh mục. Nội dung lấy từ HOME_TILES nên chủ shop tự đổi tên, ảnh, link, giá. */
-function Tile({ t, slot, products, navigate }) {
+function Tile({ t, slot, products, navigate, free }) {
+  // Bố cục tự do: cỡ ô theo w/h chủ shop chọn; ảnh, chữ đặt theo hình dạng ô (cao, ngang dài, nhỏ).
+  const [w, h] = free ? sizeOf(t, slot) : [0, 0];
+  const shape = !free ? "" : h >= 2 && w <= 4 ? "tall" : w >= 6 && h === 1 ? "wide" : w <= 4 && h === 1 ? "small" : "box";
   // 4 ô đầu nằm ngay dưới banner: tải sớm, không đợi cuộn tới.
   const ld = slot < 4 ? { loading: "eager", decoding: "async" } : { loading: "lazy", decoding: "async" };
   const tone = TONES[t.tone] ? t.tone : "light";
@@ -94,7 +105,8 @@ function Tile({ t, slot, products, navigate }) {
     <a
       {...link}
       data-tile={slot}
-      className={"hc-tile group relative block min-h-[178px] sm:min-h-[220px] lg:min-h-0 overflow-hidden rounded-2xl ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-card " + (dark ? "ring-white/10 " : "ring-[#D9DFEE] ") + TONES[tone] + " " + SLOTS[slot]}
+      className={"hc-tile group relative block min-h-[178px] sm:min-h-[220px] lg:min-h-0 overflow-hidden rounded-2xl ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-card " + (dark ? "ring-white/10 " : "ring-[#D9DFEE] ") + TONES[tone] + " " + (free ? "hc-free hc-" + shape : SLOTS[slot] || "")}
+      style={free ? { "--w": w, "--h": h, "--mw": w >= 9 ? 2 : 1 } : undefined}
     >
       {style === "photo" && img && (
         <>
@@ -108,7 +120,7 @@ function Tile({ t, slot, products, navigate }) {
       {style === "cut" && img && (
         <>
           {tone === "yellow" && <div className="absolute bottom-[-8%] left-[8%] h-[92%] w-[46%] -skew-x-[20deg] rounded-2xl bg-white/35 transition duration-700 group-hover:translate-x-3" />}
-          <img src={img} alt="" {...ld} className={"hc-img " + CUT[slot] + (auto && !dark ? " mix-blend-multiply" : "") + " transition duration-700 group-hover:scale-[1.04]"} />
+          <img src={img} alt="" {...ld} className={"hc-img " + (free ? FREE_CUT[shape] : CUT[slot] || FREE_CUT.box) + (auto && !dark ? " mix-blend-multiply" : "") + " transition duration-700 group-hover:scale-[1.04]"} />
         </>
       )}
       {style === "fan" && fan.length > 0 && (
@@ -160,6 +172,7 @@ export default function Home({ catalog, navigate }) {
   const strip = HOME_POSTERS.strip || [];
   const stripShown = strip.slice(Math.max(0, strip.length - 2));
 
+  const tilesFree = isFree(HOME_TILES);
   const rootRef = useRef(null);
   useReveal(rootRef);
   // Trang chủ nền tối: header/chân trang theo (giống trang Máy chơi game).
@@ -168,7 +181,7 @@ export default function Home({ catalog, navigate }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
-      if (!/^[1-8]$/.test(e.key)) return;
+      if (!/^[1-9]$/.test(e.key)) return;
       const t = rootRef.current?.querySelector(`[data-tile="${+e.key - 1}"]`);
       if (!t) return;
       t.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -189,9 +202,9 @@ export default function Home({ catalog, navigate }) {
 
       {/* Danh mục */}
       <section className={WRAP + " hc-cats hc-rv pt-10"}>
-        <H sub="Bấm phím số 1 đến 8 để nhảy nhanh tới danh mục">{HOME_TITLES.cats}</H>
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:auto-rows-[176px] lg:grid-cols-12">
-          {HOME_TILES.map((t, i) => <Tile key={t.id || i} t={t} slot={i} products={products} navigate={navigate} />)}
+        <H sub={`Bấm phím số 1 đến ${Math.min(9, HOME_TILES.length)} để nhảy nhanh tới danh mục`}>{HOME_TITLES.cats}</H>
+        <div className={"hc-grid grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-12" + (tilesFree ? " free" : "")} style={{ "--rowh": `${Math.min(ROW_H.max, Math.max(ROW_H.min, Number(HOME_TILES_OPT.rowH) || ROW_H.def))}px` }}>
+          {HOME_TILES.map((t, i) => <Tile key={t.id || i} t={t} slot={i} products={products} navigate={navigate} free={tilesFree} />)}
         </div>
       </section>
 

@@ -20,7 +20,7 @@ export default function ProductTabs({ products, navigate }) {
       const q = homeSectionSeeAll(s);
       const label = s.title || s.group;
       list.push({
-        key: `s${i}`, label, items: homeSectionProducts(products, { ...s, limit: SHOW }), all: label,
+        key: `s${i}`, label, items: homeSectionProducts(products, { ...s, limit: Number(s.limit) > 0 ? Math.min(24, Number(s.limit)) : SHOW }), all: label, // số sản phẩm từng tab chủ shop chọn (mặc định 12)
         to: q._href || href("/danh-muc", q),
       });
     });

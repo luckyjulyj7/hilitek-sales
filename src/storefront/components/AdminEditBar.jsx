@@ -29,9 +29,9 @@ export default function AdminEditBar({ path }) {
   const t = target(path, products);
   return (
     <a href={"/quanlybanhang" + t.to} target="_blank" rel="noreferrer"
-      className="fixed left-3 z-[55] inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-full bg-ink text-white text-[13px] font-semibold shadow-card ring-2 ring-yellow bottom-[calc(env(safe-area-inset-bottom)+120px)] lg:bottom-5"
-      title="Chỉ máy đã đăng nhập trang quản lý mới thấy nút này">
-      <Pencil size={15} className="text-yellow" /> {t.label}
+      className="fixed left-2 z-[55] inline-flex items-center justify-center gap-2 h-10 w-10 lg:w-auto lg:min-h-[40px] lg:px-3.5 rounded-full bg-ink/90 text-white text-[13px] font-semibold shadow-card ring-2 ring-yellow bottom-[calc(env(safe-area-inset-bottom)+68px)] lg:bottom-5"
+      title="Chỉ máy đã đăng nhập trang quản lý mới thấy nút này" aria-label={t.label}>
+      <Pencil size={15} className="text-yellow" /> <span className="hidden lg:inline">{t.label}</span>
     </a>
   );
 }
