@@ -4,10 +4,10 @@
 .hf-s.on{visibility:visible;transition-delay:0s}
 .hf-word{position:absolute;left:50%;top:50%;font:800 min(34vw,430px)/1 Archivo,sans-serif;font-stretch:76%;letter-spacing:-.03em;white-space:nowrap;color:rgba(255,255,255,.05);-webkit-text-stroke:2px rgba(255,255,255,.26);opacity:0;transform:translate(-30%,-50%);transition:transform 1.3s cubic-bezier(.16,1,.3,1),opacity .6s}
 .hf-s.on .hf-word{opacity:1;transform:translate(-44%,-50%);animation:hf-drift calc(var(--ms) + 800ms) linear forwards}
-.hf-kb{position:absolute;right:5%;top:50%;width:min(52vw,800px);opacity:0;transform:translate(70px,-50%) rotate(14deg) scale(.86);transition:transform 1.2s cubic-bezier(.16,1,.3,1),opacity .55s;filter:drop-shadow(0 36px 34px rgba(0,0,0,.55));will-change:transform}
+.hf-kb{position:absolute;right:5%;top:50%;width:calc(min(52vw,800px) * var(--isz,1));opacity:0;transform:translate(70px,-50%) rotate(14deg) scale(.86);transition:transform 1.2s cubic-bezier(.16,1,.3,1),opacity .55s;filter:drop-shadow(0 36px 34px rgba(0,0,0,.55));will-change:transform}
 .hf-s.on .hf-kb{opacity:1;transform:translate(0,-50%) rotate(-6deg) scale(1)}
-.hf-kb.plain{right:9%;width:auto;height:min(78%,400px);border-radius:16px;background:#fff;filter:drop-shadow(0 26px 30px rgba(0,0,0,.45))}
-.hf-logo{position:absolute;z-index:3;left:max(16px,calc((100% - 1500px)/2 + 16px));top:20px;width:clamp(150px,14vw,200px);height:clamp(44px,4.2vw,60px);object-fit:contain;object-position:left top;opacity:0;transform:translateX(-70px);clip-path:inset(0 100% 0 0);transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .4s,clip-path .9s cubic-bezier(.16,1,.3,1)}
+.hf-kb.plain{right:9%;width:auto;height:calc(min(78%,400px) * var(--isz,1));border-radius:16px;background:#fff;filter:drop-shadow(0 26px 30px rgba(0,0,0,.45))}
+.hf-logo{position:absolute;z-index:3;left:max(16px,calc((100% - 1500px)/2 + 16px));top:20px;width:calc(clamp(150px,14vw,200px) * var(--lsz,1));height:calc(clamp(44px,4.2vw,60px) * var(--lsz,1));object-fit:contain;object-position:left top;opacity:0;transform:translateX(-70px);clip-path:inset(0 100% 0 0);transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .4s,clip-path .9s cubic-bezier(.16,1,.3,1)}
 .hf-s.on .hf-logo{opacity:1;transform:none;clip-path:inset(0);transition-delay:.18s}
 .hf-tx{position:absolute;left:max(16px,calc((100% - 1500px)/2 + 16px));top:50%;transform:translateY(-50%);z-index:2;max-width:44%}
 .hf-tx>*{opacity:0;transform:translateY(22px);transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .5s}

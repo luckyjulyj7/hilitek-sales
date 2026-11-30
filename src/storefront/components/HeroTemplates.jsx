@@ -1,5 +1,5 @@
 // Hai mẫu thêm cho màn trình chiếu đầu trang chủ (mẫu 1 nằm sẵn trong HeroFilm.jsx).
-// Mẫu 2 "Sân khấu sáng": nền sáng, sản phẩm đứng trên bục, thông số hiện lần lượt. Hợp laptop, màn hình, giá đỡ.
+// Mẫu 2 "Sân khấu sáng": phòng chụp nền sáng, đèn rọi, sản phẩm đứng trên bục trưng bày, thông số hiện lần lượt. Hợp laptop, màn hình, giá đỡ.
 // Mẫu 3 "Chia đôi cắt chéo": mảng màu trượt chéo, số thứ tự lớn, 3 ý nổi bật. Hợp phần mềm, phụ kiện, combo.
 import React from "react";
 import { ArrowRight } from "lucide-react";
@@ -29,10 +29,11 @@ export function HeroSlide2({ s, active, open }) {
   const pct = off(s.p);
   return (
     <>
-      <div className="ht2-grid" />
+      <div className="ht2-floor" />
       <div className="ht2-stage">
-        <div className="ht2-disc" />
-        <img className={"ht2-img" + (s.cut ? "" : " plain")} src={s.img} alt={s.p.name} />
+        <div className="ht2-beam" />
+        <div className="ht2-pod"><div className="ht2-top" /></div>
+        <div className="ht2-prod"><img className={"ht2-img" + (s.cut ? "" : " plain")} src={s.img} alt={s.p.name} /></div>
         <div className="ht2-shine" />
       </div>
       {pct >= 3 && <div className="ht2-badge"><div>-{pct}%<small>Giá tốt</small></div></div>}

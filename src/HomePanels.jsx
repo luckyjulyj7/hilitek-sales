@@ -96,9 +96,10 @@ function HeroMock({ view, k, big }) {
       {tpl === 2 && <span className="absolute rounded-[50%]" style={{ right: "12%", width: "40%", bottom: "9%", height: "10%", background: "radial-gradient(closest-side,#fff,#DCE1EF 70%,transparent 72%)" }} />}
       {tpl === 1 && big && <span className="pointer-events-none absolute left-[-1%] top-1/2 -translate-y-1/2 whitespace-nowrap font-black uppercase leading-none" style={{ fontSize: "clamp(70px,13vw,130px)", color: "transparent", WebkitTextStroke: "1px rgba(255,255,255,.16)" }}>{view.word}</span>}
       {tpl === 3 && big && <span className="absolute font-black" style={{ left: 14, top: 10, fontSize: 20, color: GOLD }}>{String(k + 1).padStart(2, "0")}</span>}
-      {view.logo && tpl === 1 && <img src={view.logo} alt="" className="absolute object-contain object-left-top" style={big ? { left: 14, top: 12, width: 110, height: 34 } : { left: 8, top: 7, width: 62, height: 18 }} />}
+      {view.logo && tpl === 1 && <img src={view.logo} alt="" className="absolute object-contain object-left-top" style={big ? { left: 14, top: 12, width: 110 * view.lsz, height: 34 * view.lsz } : { left: 8, top: 7, width: 62 * view.lsz, height: 18 * view.lsz }} />}
+      {view.logo && tpl !== 1 && big && <img src={view.logo} alt="" className="absolute object-contain object-left" style={{ left: 14, top: 12, width: 100 * view.lsz, height: 26 * view.lsz }} />}
       {view.img
-        ? <img src={view.img} alt="" className={"absolute top-1/2 -translate-y-1/2 object-contain " + (tpl === 2 ? "right-[12%] h-[70%] w-[40%]" : tpl === 3 ? "right-[6%] h-[72%] w-[44%]" : "right-[3%] h-[80%] w-[56%]")} style={tpl === 3 ? { transform: "translateY(-50%) rotate(-3deg)" } : undefined} draggable={false} />
+        ? <img src={view.img} alt="" className={"absolute top-1/2 -translate-y-1/2 object-contain " + (tpl === 2 ? "right-[12%] h-[70%] w-[40%]" : tpl === 3 ? "right-[6%] h-[72%] w-[44%]" : "right-[3%] h-[80%] w-[56%]")} style={{ transform: `translateY(-50%) scale(${view.isz})${tpl === 3 ? " rotate(-3deg)" : ""}`, transformOrigin: tpl === 2 ? "center bottom" : "center" }} draggable={false} />
         : <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-70">Chưa có ảnh</span>}
       <div className="absolute bottom-0 left-0" style={{ padding: big ? 14 : 8, maxWidth: tpl === 1 ? "52%" : "42%" }}>
         {big && <div className="truncate text-xs" style={{ opacity: 0.85, color: tpl === 3 ? GOLD : undefined }}>{view.sub}</div>}
@@ -137,6 +138,7 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
       img: h.image || (p && displayImage(p)) || "",
       logo: h.logo || HERO_BRAND_LOGOS[String(p?.brand || "").toLowerCase()] || "",
       tpl: [2, 3].includes(Number(h.tpl)) ? Number(h.tpl) : 1,
+      isz: Number(h.imgScale) || 1, lsz: Number(h.logoScale) || 1,
       color: h.color || HERO_TPL_COLORS[slides.indexOf(h) % HERO_TPL_COLORS.length],
       // Thông số tự lấy: web khách dùng specs đã tách sẵn; ở đây tách từ ô "Thông số kỹ thuật (web)".
       points: heroPoints(h, p ? { specs: String(p.web?.specsText || "").split("\n").map((t) => t.split("|").map((x) => x.trim())).filter((r) => r.length > 1) } : null),
@@ -198,6 +200,23 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
                 {h.logo && <button type="button" onClick={() => set("logo", "")} className="text-xs underline" style={{ color: RUST }}>Bỏ logo</button>}
               </div>
               <p className="text-xs" style={{ color: MUTE }}>Ảnh PNG nền trong suốt. Logo chữ sáng, ngang 600 đến 800px.{!h.logo && v.autoLogo ? " Logo hãng này đã có sẵn." : ""}</p>
+              <div className="grid grid-cols-1 gap-3 rounded-lg p-3 sm:grid-cols-2" style={{ background: PAPER }}>
+                {[["imgScale", "Cỡ ảnh sản phẩm", 0.6, 1.6], ["logoScale", "Cỡ logo", 0.6, 2]].map(([k, l, min, max]) => {
+                  const val = Number(h[k]) || 1;
+                  return (
+                    <label key={k} className="block">
+                      <span className="mb-1 flex items-center justify-between text-xs font-semibold" style={{ color: INK }}>
+                        {l}
+                        <span className="flex items-center gap-2">
+                          <b className="tabular-nums" style={{ color: TEXT }}>{Math.round(val * 100)}%</b>
+                          {val !== 1 && <button type="button" onClick={() => set(k, 1)} className="text-[11px] underline" style={{ color: MUTE }}>Mặc định</button>}
+                        </span>
+                      </span>
+                      <input type="range" min={min} max={max} step={0.05} value={val} onChange={(e) => set(k, Number(e.target.value))} className="w-full" style={{ accentColor: INK }} aria-label={l} />
+                    </label>
+                  );
+                })}
+              </div>
             </div>
             <div className="min-w-0 space-y-3">
               <div>
