@@ -31,7 +31,7 @@ export function toFree(tiles) {
 
 /**
  * Mô phỏng xếp lưới (giống CSS grid-auto-flow: row dense) để biết số hàng và số ô lưới còn trống.
- * Trả { rows, empty, pos: [{ r, c }] }.
+ * Trả { rows, empty, pos: [{ r, c }], gaps: [{ r, c, w, h }] } (gaps = khoảng trống, tối đa cao 3 hàng).
  */
 export function simulate(tiles) {
   const grid = [];
@@ -53,5 +53,16 @@ export function simulate(tiles) {
   const rows = grid.length;
   let used = 0;
   grid.forEach((row) => row && row.forEach((v) => { if (v) used += 1; }));
-  return { rows, empty: rows * COLS - used, pos };
+  // Các khoảng trống (hình chữ nhật) trên lưới, để trang quản lý gợi ý thêm ô vừa khít.
+  const covered = new Set();
+  const isFreeCell = (y, x) => !grid[y]?.[x] && !covered.has(y * COLS + x);
+  const gaps = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) {
+    if (!isFreeCell(y, x)) continue;
+    let w = 1; while (x + w < COLS && isFreeCell(y, x + w)) w++;
+    let h = 1; while (y + h < rows && h < 3 && Array.from({ length: w }, (_, k) => isFreeCell(y + h, x + k)).every(Boolean)) h++;
+    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) covered.add(yy * COLS + xx);
+    gaps.push({ r: y, c: x, w, h });
+  }
+  return { rows, empty: rows * COLS - used, pos, gaps };
 }
