@@ -101,7 +101,7 @@ function HeroMock({ view, k, big }) {
       {view.logo && tpl === 1 && <img src={view.logo} alt="" className="absolute object-contain object-left-top" style={big ? { left: 14, top: 12, width: 110 * view.lsz, height: 34 * view.lsz } : { left: 8, top: 7, width: 62 * view.lsz, height: 18 * view.lsz }} />}
       {view.logo && tpl !== 1 && big && <img src={view.logo} alt="" className="absolute object-contain object-left" style={{ left: 14, top: 12, width: 100 * view.lsz, height: 26 * view.lsz }} />}
       {view.img
-        ? <img src={view.img} alt="" className={"absolute top-1/2 -translate-y-1/2 object-contain " + (tpl === 2 ? "right-[12%] h-[70%] w-[40%]" : tpl === 3 ? "right-[6%] h-[72%] w-[44%]" : "right-[3%] h-[80%] w-[56%]")} style={{ transform: `translateY(calc(-50% + ${tpl === 2 ? 0 : view.iy}%)) scale(${view.isz})${tpl === 3 ? " rotate(-3deg)" : ""}`, transformOrigin: tpl === 2 ? "center bottom" : "center" }} draggable={false} />
+        ? <img src={view.img} alt="" className={"absolute top-1/2 -translate-y-1/2 object-contain " + (tpl === 2 ? "right-[12%] h-[70%] w-[40%]" : tpl === 3 ? "right-[6%] h-[72%] w-[44%]" : "right-[3%] h-[80%] w-[56%]")} style={{ transform: `translateY(calc(-50% + ${tpl === 2 ? 0 : view.iy}%)) scale(${Math.min(view.isz, tpl === 1 ? 1.6 : 2.5) / (tpl === 1 ? 1 : 1.4)})${tpl === 3 ? " rotate(-3deg)" : ""}`, transformOrigin: tpl === 2 ? "center bottom" : "center" }} draggable={false} />
         : <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-70">Chưa có ảnh</span>}
       <div className="absolute bottom-0 left-0" style={{ padding: big ? 14 : 8, maxWidth: tpl === 1 ? "52%" : "42%" }}>
         {big && <div className="truncate text-xs" style={{ opacity: 0.85, color: tpl === 3 ? GOLD : undefined }}>{view.sub}</div>}
@@ -203,7 +203,7 @@ export function HomeHeroEditor({ slides, products, mut, pick, add, displayImage,
               </div>
               <p className="text-xs" style={{ color: MUTE }}>Ảnh PNG nền trong suốt. Logo chữ sáng, ngang 600 đến 800px.{!h.logo && v.autoLogo ? " Logo hãng này đã có sẵn." : ""}</p>
               <div className="grid grid-cols-1 gap-3 rounded-lg p-3 sm:grid-cols-3" style={{ background: PAPER }}>
-                {[["imgScale", "Cỡ ảnh sản phẩm", 0.6, 1.6, 1], ["imgY", "Nâng / hạ ảnh", -40, 40, 0], ["logoScale", "Cỡ logo", 0.6, 2, 1]].map(([k, l, min, max, def]) => {
+                {[["imgScale", "Cỡ ảnh sản phẩm", 0.6, v.tpl === 1 ? 1.6 : 2.5, 1], ["imgY", "Nâng / hạ ảnh", -40, 40, 0], ["logoScale", "Cỡ logo", 0.6, 2, 1]].map(([k, l, min, max, def]) => {
                   // Mẫu 2: web tự bỏ viền trống của ảnh và đặt sản phẩm đứng đúng trên bục, không cần nâng/hạ.
                   if (k === "imgY" && v.tpl === 2) return <div key={k} className="text-xs" style={{ color: MUTE }}><span className="mb-1 block font-semibold" style={{ color: INK }}>Vị trí ảnh</span>Mẫu 2 tự đặt sản phẩm đứng trên bục, tự bỏ phần trống quanh ảnh.</div>;
                   const val = h[k] == null || h[k] === "" ? def : Number(h[k]);

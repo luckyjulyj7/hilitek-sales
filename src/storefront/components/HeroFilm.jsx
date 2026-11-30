@@ -41,7 +41,7 @@ export default function HeroFilm({ products, navigate }) {
           tpl: [2, 3].includes(Number(s.tpl)) ? Number(s.tpl) : 1,
           color: /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : HERO_TPL_COLORS[k % 6],
           // Cỡ ảnh và cỡ logo chủ shop chỉnh (1 = mặc định), giới hạn để không vỡ bố cục.
-          isz: Math.min(1.6, Math.max(0.6, Number(s.imgScale) || 1)),
+          isz: Math.min(2.5, Math.max(0.6, Number(s.imgScale) || 1)),
           lsz: Math.min(2, Math.max(0.6, Number(s.logoScale) || 1)),
           iy: Math.min(40, Math.max(-40, Number(s.imgY) || 0)), // nâng (-) / hạ (+) ảnh, tính theo %
         };
