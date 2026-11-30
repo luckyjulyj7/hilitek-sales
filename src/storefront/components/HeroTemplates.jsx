@@ -10,22 +10,41 @@ import "./hero-tpl.css";
 export const HERO_TPL_COLORS = ["#2C4FD8", "#E2582B", "#1A8F6B", "#7B3FE0", "#C62828", "#0E7490",
   "#0EA5E9", "#14B8A6", "#65A30D", "#CA8A04", "#EA580C", "#DB2777", "#9333EA", "#4F46E5", "#1E2A8A", "#334155", "#0F172A", "#A16207"];
 
-/** Phần trong suốt thừa ở đáy ảnh (px theo cỡ đang hiện) — để hạ ảnh xuống sát bục. Lỗi đọc ảnh thì 0. */
-function bottomGap(img) {
+/** Vùng thật sự có sản phẩm trong ảnh (bỏ phần trong suốt, hoặc nền trắng với ảnh chưa tách nền), tỉ lệ 0–1. Lỗi đọc ảnh thì cả ảnh. */
+function measure(img, white) {
+  const nw = img.naturalWidth, nh = img.naturalHeight;
+  const full = { x: 0, y: 0, w: 1, h: 1, a: nw && nh ? nw / nh : 1 };
   try {
-    const nw = img.naturalWidth, nh = img.naturalHeight;
-    if (!nw || !nh) return 0;
-    const w = 80, h = Math.max(1, Math.round((80 * nh) / nw));
+    if (!nw || !nh) return full;
+    const w = 160, h = Math.max(1, Math.round((160 * nh) / nw));
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const ctx = c.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(img, 0, 0, w, h);
     const px = ctx.getImageData(0, 0, w, h).data;
-    let last = -1;
-    for (let y = h - 1; y >= 0 && last < 0; y--) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 24) { last = y; break; }
-    if (last < 0) return 0;
-    const shown = Math.min(img.clientHeight, (img.clientWidth * nh) / nw); // chiều cao phần ảnh thật đang hiện (object-fit: contain)
-    return Math.round(((h - 1 - last) / h) * shown);
-  } catch { return 0; }
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 40 && !(white && px[(y * w + x) * 4] > 244 && px[(y * w + x) * 4 + 1] > 244 && px[(y * w + x) * 4 + 2] > 244)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return full;
+    const box = { x: x0 / w, y: y0 / h, w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h };
+    return { ...box, a: (box.w * nw) / (box.h * nh) };
+  } catch { return full; }
+}
+
+/**
+ * Ảnh sản phẩm tự bỏ viền trong suốt khi hiển thị: khung bọc đúng khít sản phẩm nên cỡ ảnh tính theo
+ * chính sản phẩm (kéo 150% là to 150%) và đáy sản phẩm luôn chạm đáy khung (đứng sát bục ở mọi màn hình).
+ * Tỉ lệ khung lưu ở biến --a để CSS tính cỡ theo container (cqw/cqh).
+ */
+function TrimImg({ src, alt, className, white }) {
+  const ref = useRef(null);
+  const [b, setB] = useState(null);
+  const done = (el) => setB(measure(el, white));
+  useEffect(() => { setB(null); const el = ref.current; if (el && el.complete && el.naturalWidth) done(el); }, [src, white]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className={className} style={{ "--a": b ? b.a : 1, aspectRatio: b ? String(b.a) : "1", visibility: b ? undefined : "hidden" }}>
+      <img ref={ref} src={src} alt={alt} draggable={false} onLoad={(e) => done(e.currentTarget)}
+        style={b ? { position: "absolute", maxWidth: "none", width: `${100 / b.w}%`, height: `${100 / b.h}%`, left: `${(-b.x / b.w) * 100}%`, top: `${(-b.y / b.h) * 100}%` } : { position: "absolute", width: "100%", height: "100%", objectFit: "contain" }} />
+    </div>
+  );
 }
 
 /** Điểm nổi bật: chủ shop gõ (mỗi dòng 1 ý, "Nhãn | Giá trị" hoặc chỉ giá trị); trống thì lấy 3 thông số đầu. */
@@ -46,10 +65,6 @@ function Buttons({ s, active, open, cls }) {
 
 export function HeroSlide2({ s, active, open }) {
   const pts = heroPoints(s, s.p);
-  const [gap, setGap] = useState(0);
-  const imgRef = useRef(null);
-  // Ảnh đã có sẵn trong bộ nhớ trình duyệt có thể tải xong trước khi gắn onLoad: đo lại ngay khi hiện.
-  useEffect(() => { const el = imgRef.current; if (s.cut && el && el.complete && el.naturalWidth) setGap(bottomGap(el)); }, [s.cut, s.img, active]);
   const pct = off(s.p);
   return (
     <>
@@ -57,12 +72,13 @@ export function HeroSlide2({ s, active, open }) {
       <div className="ht2-stage">
         <div className="ht2-beam" />
         <div className="ht2-pod"><div className="ht2-top" /></div>
-        <div className="ht2-prod"><img className={"ht2-img" + (s.cut ? "" : " plain")} src={s.img} alt={s.p.name} ref={imgRef} style={gap ? { marginBottom: -gap } : undefined} onLoad={(e) => s.cut && setGap(bottomGap(e.currentTarget))} /></div>
+        <div className="ht2-prod"><TrimImg src={s.img} alt={s.p.name} white={!s.cut} className={"ht2-img" + (s.cut ? "" : " plain")} /></div>
         <div className="ht2-shine" />
       </div>
+      {s.logo && <img className="ht-logo" src={s.logo} alt={s.p.brand || ""} />}
       {pct >= 3 && <div className="ht2-badge"><div>-{pct}%<small>Giá tốt</small></div></div>}
-      <div className="ht2-tx">
-        {s.logo ? <img className="ht2-logo" src={s.logo} alt={s.p.brand || ""} /> : s.sub ? <p className="ht2-cat"><i />{s.sub}</p> : null}
+      <div className={"ht2-tx" + (s.logo ? " has-logo" : "")}>
+        {s.sub ? <p className="ht2-cat"><i />{s.sub}</p> : null}
         <h2 className="ht2-name">{s.title}</h2>
         {pts.length > 0 && <ul className="ht2-specs">{pts.map(([a, b], k) => <li key={k}>{a && <b>{a}</b>}{b}</li>)}</ul>}
         <div className="ht2-buy">
@@ -81,10 +97,13 @@ export function HeroSlide3({ s, k, n, active, open }) {
       <div className="ht3-panel" />
       <div className="ht3-stripe" />
       <div className="ht3-line" />
-      <img className={"ht3-img" + (s.cut ? "" : " plain")} src={s.img} alt={s.p.name} />
-      <div className="ht3-num"><b>{String(k + 1).padStart(2, "0")}</b>/ {String(n).padStart(2, "0")}</div>
+      <div className="ht3-frame"><TrimImg src={s.img} alt={s.p.name} white={!s.cut} className={"ht3-img" + (s.cut ? "" : " plain")} /></div>
+      <div className="ht3-top">
+        {s.logo && <img className="ht-logo dark" src={s.logo} alt={s.p.brand || ""} />}
+        <div className="ht3-num"><b>{String(k + 1).padStart(2, "0")}</b>/ {String(n).padStart(2, "0")}</div>
+      </div>
       <div className="ht3-tx">
-        {s.logo ? <img className="ht3-logo" src={s.logo} alt={s.p.brand || ""} /> : <p className="ht3-cat">{s.sub}</p>}
+        {s.sub && <p className="ht3-cat">{s.sub}</p>}
         <h2 className="ht3-name">{s.title}</h2>
         {pts.length > 0 && <ul className="ht3-feat">{pts.map(([a, b], j) => <li key={j}>{a ? `${a}: ${b}` : b}</li>)}</ul>}
         <div className="ht3-buy">
