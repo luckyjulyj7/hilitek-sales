@@ -11108,7 +11108,7 @@ function OrderListView({ pagedOrders, orders, customers, products, selectedIds, 
         empty="Không có đơn hàng nào."
         cols={[
           { key: "doc", label: "Đơn hàng", w: "96px", cell: (o) => <><DocLink href={"?don=" + o.id} onOpen={() => onOpen(o)}>{o.code}</DocLink><small>{shortDateTime(o.createdAt)}</small></> },
-          { key: "cust", label: "Khách hàng", w: "minmax(0,1fr)", cell: (o) => { const c = custOf(o); return <>{c && onCustomer ? <button type="button" className="nm wrap dl-peek" title={"Xem nhanh " + c.name} onClick={() => onCustomer(c.id)}>{c.name}</button> : <span className="nm wrap" title={c?.name || ""}>{c?.name || "Khách lẻ"}</span>}<small>{[c?.phone, o.channel === "online" ? "Online" : "Tại cửa hàng"].filter(Boolean).join(" · ")}</small></>; } },
+          { key: "cust", label: "Khách hàng", w: "minmax(0,1fr)", cell: (o) => { const c = custOf(o); return <>{/* Bấm cả hàng là mở đơn; xem khách trong chi tiết đơn */}<span className="nm wrap" title={c?.name || ""}>{c?.name || "Khách lẻ"}</span><small>{[c?.phone, o.channel === "online" ? "Online" : "Tại cửa hàng"].filter(Boolean).join(" · ")}</small></>; } },
           { key: "st", label: "Giao hàng", w: "118px", cell: (o) => <><Pill tone={ORDER_TONE[o.status]} fx>{STATUSES.find((x) => x.id === o.status)?.label}</Pill><OrderFlags o={o} products={products} /></> },
           { key: "inv", label: "Hoá đơn", w: "96px", cell: (o) => <InvoicePill o={o} /> },
           { key: "money", label: "Tổng tiền", w: "118px", align: "right", cell: (o) => <span className="money">{vnd(orderCalc(o).payable)}</span> },
@@ -11142,7 +11142,7 @@ function POListView({ pagedPOs, purchaseOrders, products, onOpen, onReceive, onS
       <DocList rows={pagedPOs} rowKey={(p) => p.id} onOpen={onOpen} empty="Chưa có phiếu nhập nào."
         cols={[
           { key: "doc", label: "Phiếu nhập", w: "112px", cell: (po) => <><DocLink href={"?po=" + po.id} onOpen={() => onOpen(po)}>{po.code}</DocLink><small>{shortDateTime(po.createdAt)}</small></> },
-          { key: "sup", label: "Nhà cung cấp", w: "minmax(0,1fr)", cell: (po) => <>{po.supplierId && onSupplier ? <button type="button" className="nm wrap dl-peek" title="Xem nhanh nhà cung cấp" onClick={() => onSupplier(po.supplierId)}>{(po.supplier || "—").replace(/^NCC\d+ - /, "")}</button> : <span className="nm wrap">{(po.supplier || "—").replace(/^NCC\d+ - /, "")}</span>}<small>{po.invoiceNo ? `HĐ ${po.invoiceNo}` : "Chưa có số hoá đơn"}{po.createdBy ? ` · ${po.createdBy}` : ""}</small></> },
+          { key: "sup", label: "Nhà cung cấp", w: "minmax(0,1fr)", cell: (po) => <>{/* Bấm cả hàng là mở phiếu; xem nhà cung cấp trong chi tiết phiếu */}<span className="nm wrap">{(po.supplier || "—").replace(/^NCC\d+ - /, "")}</span><small>{po.invoiceNo ? `HĐ ${po.invoiceNo}` : "Chưa có số hoá đơn"}{po.createdBy ? ` · ${po.createdBy}` : ""}</small></> },
           { key: "st", label: "Nhập kho", w: "132px", cell: (po) => { const n = owedSeries(po); return <><Pill tone={po.status === "received" ? "green" : "amber"} fx>{po.status === "received" ? "Đã nhập kho" : "Chờ hàng về"}</Pill>{(n > 0 || (po.returns || []).length > 0) && <small className="dl-flags">{n > 0 && <b style={{ color: BRASS }}>Thiếu {n} series</b>}{(po.returns || []).length > 0 && <b style={{ color: RUST }}>Có trả hàng</b>}</small>}</>; } },
           { key: "pay", label: "Thanh toán", w: "136px", cell: (po) => <span className={"dl-pill fx " + (po.paid || poNetTotal(po) <= 0 ? "p-green" : "p-red")}>{po.paid || poNetTotal(po) <= 0 ? "Đã thanh toán" : "Chưa thanh toán"}</span> },
           { key: "money", label: "Giá trị", w: "132px", align: "right", cell: (po) => <span className="money">{vnd(poNetTotal(po))}</span> },
@@ -12460,7 +12460,20 @@ function Orders({ goToCustomer, goToProduct, orders, setOrders, products, setPro
 
             <div className="p-4 rounded-md space-y-2.5 mb-4" style={{ border: `1px solid ${LINE}`, background: PAPER }}>
               <div className="flex justify-between text-sm"><span className="opacity-60">Tổng tiền</span><span style={{ fontFamily: "'Inter', sans-serif" }}>{vnd(c.subtotal)}</span></div>
-              <div className="flex justify-between text-sm opacity-60"><span>Trong đó VAT ({VAT_OPTIONS.find((v) => v.id === viewingOrder.vat)?.label})</span><span style={{ fontFamily: "'Inter', sans-serif" }}>{vnd(c.vatTotal)}</span></div>
+              <div className="flex items-center justify-between gap-2 text-sm"><span className="flex items-center gap-1.5"><span className="opacity-60">Trong đó VAT</span>
+                {/* Chủ shop sửa mức VAT ở mọi trạng thái (VAT đã gồm trong giá nên không đổi tổng tiền / công nợ, chỉ đổi phần tách thuế và hoá đơn) */}
+                {isAdmin ? (
+                  <select value={viewingOrder.vat || "VAT8"} title="Đổi mức VAT của đơn này" className="rounded-md border bg-white px-1.5 py-0.5 text-xs font-semibold" style={{ borderColor: LINE, color: INK }}
+                    onChange={async (e) => {
+                      const v = e.target.value, from = VAT_OPTIONS.find((x) => x.id === viewingOrder.vat)?.label || viewingOrder.vat, to = VAT_OPTIONS.find((x) => x.id === v)?.label || v;
+                      if (v === viewingOrder.vat || !await askConfirm(`Đổi VAT đơn ${viewingOrder.code} từ ${from} sang ${to}? Tổng tiền không đổi, chỉ đổi phần thuế trên đơn và hoá đơn.`)) return;
+                      setOrders((prev) => prev.map((o) => (o.id === viewingOrder.id ? { ...o, vat: v } : o)));
+                      addLog("Đổi VAT đơn hàng", `${viewingOrder.code}: ${from} → ${to}`);
+                    }}>
+                    {VAT_OPTIONS.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                  </select>
+                ) : <span className="opacity-60">({VAT_OPTIONS.find((v) => v.id === viewingOrder.vat)?.label})</span>}
+              </span><span className="opacity-60" style={{ fontFamily: "'Inter', sans-serif" }}>{vnd(c.vatTotal)}</span></div>
               <div className="flex justify-between text-sm"><span className="opacity-60">Chiết khấu{viewingOrder.discountType === "percent" ? ` (${viewingOrder.orderDiscount}%)` : ""}</span><span style={{ fontFamily: "'Inter', sans-serif" }}>{vnd(c.discountAmount)}</span></div>
               <div className="flex justify-between text-sm"><span className="opacity-60">Phí giao hàng</span><span style={{ fontFamily: "'Inter', sans-serif" }}>{vnd(viewingOrder.shippingFee)}</span></div>
               {c.returnedValue > 0 && <div className="flex justify-between text-sm"><span className="opacity-60">Giá trị hàng trả</span><span style={{ fontFamily: "'Inter', sans-serif", color: RUST }}>-{vnd(c.returnedValue)}</span></div>}
