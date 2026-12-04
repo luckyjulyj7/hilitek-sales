@@ -12214,12 +12214,13 @@ function Orders({ goToCustomer, goToProduct, orders, setOrders, products, setPro
                   );
                 }
                 const blockedByFlow = (s.id === "shipping" || s.id === "delivered") && (viewingOrder.items.some((it) => !it.fulfilled) || viewingOrder.approvalStatus === "pending");
-                const blockedByPaid = viewingOrder.paidAmount > 0;
+                // Chỉ khoá khi khách đã trả ĐỦ (lúc đó bấm thẳng "Hoàn thành"). Trả một phần vẫn chuyển Đang giao / Đã giao được.
+                const blockedByPaid = viewingOrder.paidAmount > 0 && orderCalc(viewingOrder).remaining <= 0;
                 const blocked = blockedByFlow || blockedByPaid || isPast;
                 return (
                   <button key={s.id} onClick={() => setStatus(viewingOrder.id, s.id)} disabled={blocked} className="od-step" data-next={!blocked && rank[s.id] === rank[viewingOrder.status] + 1 ? "1" : undefined}
                     style={{ "--c": s.color }}
-                    title={isPast ? "Đã qua bước này — không thể quay lại" : blockedByPaid ? "Đơn đã ghi nhận thanh toán — chỉ có thể chuyển sang Hoàn thành" : blockedByFlow ? "Còn sản phẩm chờ hàng hoặc đơn chưa được duyệt" : undefined}><span className="hidden sm:inline">Chuyển sang </span><span className="sm:hidden">→ </span>{s.label}</button>
+                    title={isPast ? "Đã qua bước này — không thể quay lại" : blockedByPaid ? "Khách đã thanh toán đủ — bấm Hoàn thành" : blockedByFlow ? "Còn sản phẩm chờ hàng hoặc đơn chưa được duyệt" : undefined}><span className="hidden sm:inline">Chuyển sang </span><span className="sm:hidden">→ </span>{s.label}</button>
                 );
               })}
             </div>
@@ -12250,7 +12251,9 @@ function Orders({ goToCustomer, goToProduct, orders, setOrders, products, setPro
               <p className="text-xs mb-1" style={{ color: BRASS }}>⚠ Còn sản phẩm chờ hàng — bổ sung series bên dưới trước khi chuyển "Đang giao"/"Đã giao".</p>
             )}
             {viewingOrder.paidAmount > 0 && viewingOrder.status !== "cancelled" && viewingOrder.status !== "done" && (
-              <p className="text-xs mb-2" style={{ color: "#6B7280" }}>Đơn đã có thanh toán — Chờ xử lý/Đang giao/Đã giao đã khoá, dùng nút "Hoàn thành" khi đã thanh toán đủ.</p>
+              <p className="text-xs mb-2" style={{ color: "#6B7280" }}>{orderCalc(viewingOrder).remaining > 0
+                ? `Khách đã trả một phần, còn nợ ${vnd(orderCalc(viewingOrder).remaining)} — vẫn chuyển Đang giao / Đã giao được, thu đủ tiền thì bấm "Hoàn thành".`
+                : "Khách đã thanh toán đủ — bấm \"Hoàn thành\" để đóng đơn."}</p>
             )}
             {viewingOrder.approvalStatus === "pending" && (
               <div className="flex items-center gap-2 mb-3 p-3 rounded-md flex-wrap" style={{ background: `${RUST}0D`, border: `1px solid ${RUST}44` }}>
