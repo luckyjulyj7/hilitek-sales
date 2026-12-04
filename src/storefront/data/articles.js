@@ -8,6 +8,200 @@
 const HH = { to: "/may-choi-game-cam-tay", label: "Xem các máy chơi game cầm tay" };
 
 export const ARTICLES = [
+  // ===== Tin công nghệ tháng 12/2026 (viết lại từ các nguồn ghi ở cuối mỗi bài; số liệu là theo báo cáo, có thể thay đổi) =====
+  {
+    slug: "gia-ram-ddr5-tang-manh-cuoi-2026",
+    points: [
+      "Giá chip DDR5 tăng nhiều lần chỉ trong một năm vì nhà máy dồn sức làm HBM cho AI",
+      "Micron cho biết tình trạng thiếu RAM có thể kéo dài sang 2027",
+      "Cần nâng cấp thì nên mua đủ dùng ngay, đừng chờ giá giảm",
+    ],
+    news: "tin",
+    date: "2026-12-04",
+    title: "Giá RAM DDR5 tăng mạnh cuối 2026: vì sao và có nên mua lúc này?",
+    summary: "Chip nhớ bị dồn cho máy chủ AI nên RAM máy tính khan hàng, giá tăng liên tục. Hilitek tóm tắt nguyên nhân và gợi ý cách mua cho hợp lý.",
+    cover: "/landing/bai/b-main.webp",
+    cta: { to: "/danh-muc?cat=RAM%20-%20B%E1%BB%99%20nh%E1%BB%9B%20trong", label: "Xem RAM đang có hàng" },
+    products: [],
+    body: `Từ cuối năm 2025, giá RAM tăng gần như mỗi tháng. Sang cuối 2026, nhiều người ráp máy mới hoặc nâng cấp bất ngờ vì bộ RAM 32GB đắt gấp mấy lần năm ngoái.
+
+## Vì sao RAM đắt?
+- Các hãng sản xuất chip nhớ lớn đang dồn dây chuyền làm **HBM**, loại bộ nhớ dùng trong máy chủ AI, vì lời hơn nhiều
+- Phần dành cho RAM DDR5 thông thường (máy bàn, laptop) bị thu hẹp, trong khi nhu cầu vẫn vậy
+- Theo số liệu các trang công nghệ tổng hợp, giá hợp đồng một chip DDR5 16Gb tăng từ khoảng 8,7 USD (10/2025) lên khoảng 48 USD (9/2026), tức hơn 5 lần
+- Một hãng laptop ở châu Âu cho biết thanh RAM laptop DDR5 đắt gấp khoảng 6 lần so với giữa năm 2025
+
+## Bao giờ giá giảm?
+- Micron, một trong ba hãng chip nhớ lớn nhất, cho biết thiếu RAM có thể kéo dài sang 2027 và phần lớn sản lượng năm sau đã được đặt trước
+- Các hãng chip nhớ Trung Quốc đang tăng sản lượng, có thể giúp hạ nhiệt nhưng chưa rõ khi nào
+
+## Nên mua thế nào?
+- **Đang cần máy để làm việc, học:** mua đủ dùng ngay, 16GB cho văn phòng, 32GB cho chơi game và làm đồ hoạ. Chờ giá giảm có thể mất cả năm
+- **Ráp máy mới:** ưu tiên bo mạch chủ và CPU tốt, RAM có thể mua 1 thanh 16GB trước rồi gắn thêm sau, nhớ chọn đúng loại, cùng bus
+- **Máy cũ dùng DDR4:** nâng cấp RAM DDR4 vẫn là cách rẻ để máy chạy mượt hơn
+- Không cần chạy theo bus quá cao. Với chơi game, chênh lệch giữa RAM tầm trung và cao cấp thường nhỏ hơn chênh lệch giá
+
+## Hilitek hỗ trợ gì?
+Nhắn Hili qua Zalo dòng máy hoặc bo mạch chủ bạn đang dùng, kỹ thuật sẽ chọn giúp RAM đúng loại, đúng dung lượng và báo giá trong ngày. Giá RAM đang thay đổi nhanh nên giá trên web có thể điều chỉnh theo lô hàng.
+
+## Nguồn tham khảo
+- Tom's Hardware, Wccftech, Wikipedia (Thiếu hụt bộ nhớ toàn cầu 2025–nay), BISI, các trang tổng hợp giá DDR5 (cập nhật đến 12/2026)`,
+  },
+  {
+    slug: "gia-ssd-cuoi-2026-mua-1tb-hay-2tb",
+    points: [
+      "Năm 2026 giá SSD tăng mạnh vì chip NAND bị dồn cho trung tâm dữ liệu AI",
+      "Cuối tháng 11 giá chip NAND trên thị trường tự do đã giảm, giá bán lẻ sẽ chậm hơn",
+      "Mua SSD 1TB cho máy văn phòng, 2TB cho máy chơi game",
+    ],
+    news: "tin",
+    date: "2026-12-04",
+    title: "Giá SSD cuối 2026 đã chững lại: nên mua 1TB hay 2TB?",
+    summary: "Sau một năm tăng giá vì AI, chip nhớ NAND bắt đầu hạ nhiệt. Bài này giúp bạn chọn dung lượng SSD hợp lý và thời điểm mua.",
+    cover: "/landing/bai/b-ssd.webp",
+    cta: { to: "/danh-muc?cat=SSD%20-%20%E1%BB%94%20c%E1%BB%A9ng%20SSD", label: "Xem SSD đang có hàng" },
+    products: [],
+    body: `Giống RAM, ổ SSD cũng đắt lên trong năm 2026 vì chip nhớ NAND bị dồn cho máy chủ AI. Tin vui là đến cuối năm, giá đã bắt đầu chững lại.
+
+## Chuyện gì đang xảy ra?
+- Theo TrendForce, giá chip NAND trên thị trường tự do giảm khoảng 20% chỉ trong hai tuần, từ cuối tháng 10 sang tháng 11/2026
+- Giá hợp đồng (giá hãng ổ cứng mua chip) quý 4 vẫn được dự báo tăng khoảng 15–20% so với quý trước, nhưng chậm hơn nhiều so với giữa năm
+- Kioxia, một hãng chip NAND lớn, cho biết mức tăng giá đã chậm lại từ khoảng 70% ở quý 2 xuống khoảng 20% ở quý 3
+- Giá bán lẻ SSD thường đi sau giá chip vài tháng, nên đừng mong giá trên kệ giảm ngay
+
+## Bao giờ rẻ lại?
+- Kioxia dự đoán thị trường còn thiếu hàng hết 2026 và dần cân bằng trong 2027, rõ nhất vào nửa cuối năm
+- Một số trang công nghệ cho rằng phải tới cuối 2027 giá mới hạ rõ
+
+## Chọn dung lượng nào?
+- **Máy văn phòng, học tập:** 512GB đủ dùng, 1TB nếu lưu nhiều ảnh, tài liệu
+- **Máy chơi game:** 1TB là tối thiểu vì game mới thường nặng 70–150GB, 2TB nếu chơi nhiều game cùng lúc
+- **Làm video, đồ hoạ:** SSD 2TB làm ổ chính, thêm ổ cứng HDD hoặc SSD di động để lưu trữ
+- Bo mạch chủ đời mới đa số có khe M.2 NVMe, chọn NVMe Gen4 là cân bằng giữa tốc độ và giá
+
+## Mua lúc nào?
+Nếu máy đang đầy ổ, chậm, cứ mua ngay vì chờ có thể mất nhiều tháng. Nếu chưa gấp, theo dõi thêm vài tuần, các đợt khuyến mãi cuối năm thường giảm giá SSD trước tiên.
+
+## Nguồn tham khảo
+- TrendForce (qua TechPowerUp, Newegg Insider), Kioxia, các trang theo dõi giá SSD (cập nhật đến 12/2026)`,
+  },
+  {
+    slug: "card-do-hoa-vga-thang-12-2026",
+    points: [
+      "Giá card đồ hoạ vẫn cao vì bộ nhớ GDDR và chip đều đắt",
+      "Có tin TSMC tăng giá sản xuất chip đầu 2027, card có thể tăng thêm",
+      "Card AMD Radeon đang được chọn nhiều nhờ giá dễ chịu hơn",
+    ],
+    news: "tin",
+    date: "2026-12-04",
+    title: "Card đồ hoạ (VGA) tháng 12/2026: giá vẫn cao, nên chọn gì?",
+    summary: "Bộ nhớ đắt, xưởng chip có thể tăng giá, dòng card mới chưa có lịch. Tóm tắt tình hình VGA cuối năm và gợi ý chọn card theo nhu cầu.",
+    cover: "/home/m03.webp",
+    cta: { to: "/danh-muc?cat=VGA%20-%20Card%20m%C3%A0n%20h%C3%ACnh", label: "Xem card đồ hoạ đang có hàng" },
+    products: [],
+    body: `Năm 2026 là năm khó với người ráp máy chơi game: card đồ hoạ vừa khan hàng vừa tăng giá, chủ yếu do bộ nhớ GDDR6, GDDR7 đắt lên theo cơn sốt chip nhớ.
+
+## Tình hình cuối năm
+- Ở Mỹ, nhiều mẫu card NVIDIA đang bán cao hơn giá công bố khá nhiều. Ví dụ RTX 5060 Ti 16GB ra mắt khoảng 429 USD nhưng giá niêm yết phổ biến đã trên 700 USD
+- Theo số liệu theo dõi doanh số trên Amazon Mỹ đầu tháng 12, card AMD Radeon lần đầu bán chạy hơn NVIDIA, chủ yếu nhờ giá dễ chịu hơn
+- Có tin TSMC (xưởng sản xuất chip cho cả NVIDIA lẫn AMD) sẽ tăng giá 10–15% từ quý 1/2027, và AMD có thể tăng giá bán buôn khoảng 10%. Đây là tin chưa được các hãng xác nhận
+
+## Dòng card mới?
+- Dòng RTX 50 Super được đồn đã bị lùi lịch, chưa có ngày ra mắt
+- Một số tin rò rỉ nói NVIDIA đã lên lịch cho thế hệ RTX 6000 tiếp theo, nhưng chưa có thông tin chính thức
+
+## Nên chọn card thế nào?
+- **Chơi eSports (Valorant, LoL, CS2) ở Full HD:** card tầm thấp đến trung bình là đủ, không cần chạy theo đời mới
+- **Chơi game AAA ở Full HD hoặc 2K:** ưu tiên card có từ 12GB bộ nhớ trở lên để chơi lâu dài
+- **So sánh theo giá thực tế:** cùng mức tiền, card AMD đôi khi cho hiệu năng tốt hơn, nên đặt hai lựa chọn cạnh nhau trước khi mua
+- **Nguồn điện:** nhớ kiểm tra nguồn máy đủ công suất và có đủ dây cấp cho card
+
+## Hilitek hỗ trợ gì?
+Gửi Hili cấu hình máy và game bạn hay chơi qua Zalo, kỹ thuật sẽ gợi ý card hợp ngân sách, kiểm tra nguồn và lắp đặt giúp. Giá card thay đổi theo lô hàng, giá trên web là giá đang bán.
+
+## Nguồn tham khảo
+- TechSpot, RespawnFirst, Overclockers UK, các trang tổng hợp giá GPU (cập nhật đến 12/2026)`,
+  },
+  {
+    slug: "may-choi-game-cam-tay-2026-tang-gia-vi-thieu-ram",
+    points: [
+      "Nhiều hãng máy chơi game cầm tay tăng giá hoặc bỏ bản RAM cao vì thiếu chip nhớ",
+      "Anbernic ra mẫu RG SP gập kiểu Game Boy Advance SP",
+      "Máy cầm tay chạy Windows như ROG Xbox Ally X, Legion Go 2, MSI Claw vẫn đắt",
+    ],
+    news: "tin",
+    date: "2026-12-04",
+    title: "Máy chơi game cầm tay 2026: giá tăng vì thiếu RAM, mẫu nào vẫn đáng mua?",
+    summary: "Retroid, AYN tăng giá, Anbernic có máy gập mới, máy cầm tay chạy Windows vẫn trên 20 triệu. Tóm tắt thị trường cuối năm để bạn chọn máy hợp túi tiền.",
+    cover: "/handheld/ayn-thor-cut.webp",
+    cta: { to: "/may-choi-game-cam-tay", label: "Xem máy chơi game cầm tay tại Hilitek" },
+    products: [],
+    body: `Cơn sốt chip nhớ không chỉ làm RAM máy tính đắt lên mà còn ảnh hưởng thẳng tới máy chơi game cầm tay, vì mỗi máy đều cần RAM và bộ nhớ trong.
+
+## Các hãng đã làm gì?
+- **Retroid:** tăng giá bản Pocket 6 8GB thêm khoảng 15 USD và ngừng bán bản 12GB RAM. Mẫu Pocket Nova cũng tăng giá vào tháng 8/2026
+- **AYN:** tăng giá dòng Thor và Odin 3 nhiều lần trong năm, bản Thor Max tăng mạnh nhất
+- **Anbernic:** gần như giữ giá, đổi lại một số mẫu được cho là giảm nhẹ cấu hình. Hãng cũng ra mẫu **RG SP** gập vỏ sò kiểu Game Boy Advance SP, hợp người thích chơi game cổ, máy nhỏ bỏ túi
+
+## Máy cầm tay chạy Windows
+- **ROG Xbox Ally X** (ASUS hợp tác Microsoft) giá công bố khoảng 1.000 USD, có lúc hết hàng
+- **Lenovo Legion Go 2** có cả bản Windows và bản SteamOS, giá khoảng 1.050–1.350 USD tuỳ cấu hình
+- **MSI Claw 8 EX AI+** ra mắt giữa năm, giá khoảng 1.700 USD
+- Có tin Microsoft đang làm máy cầm tay riêng, có thể ra cuối 2027, nhưng chưa được xác nhận
+
+## Nên chọn máy nào?
+- **Chơi game cổ (NES, SNES, GBA, PS1), ngân sách thấp:** máy Linux giá rẻ như dòng Anbernic RG35XX, RG40XX là đủ, pin lâu, nhỏ gọn
+- **Chơi PS2, GameCube, game Android:** chọn máy Android tầm trung trở lên như AYN Thor, Retroid Pocket
+- **Chơi game PC trên Steam:** máy chạy Windows hoặc SteamOS, nhưng chi phí cao gấp nhiều lần
+- Giá máy có thể còn tăng tiếp theo giá chip nhớ, nên nếu đã chọn được mẫu thì mua sớm sẽ lợi hơn
+
+## Mua ở Hilitek
+Hilitek có trang riêng so sánh các dòng máy chơi game cầm tay theo nhu cầu và ngân sách, kèm tư vấn chọn bản RAM, bộ nhớ phù hợp. Nhắn Hili qua Zalo để hỏi hàng về và giá mới nhất.
+
+## Nguồn tham khảo
+- Notebookcheck, GamesRadar, Dexerto, GamingBible, các trang tổng hợp tin máy cầm tay (cập nhật đến 12/2026)`,
+  },
+  {
+    slug: "chip-nho-hbm-la-gi-vi-sao-ram-ssd-dat",
+    points: [
+      "HBM là bộ nhớ xếp chồng, đặt sát chip AI để truyền dữ liệu cực nhanh",
+      "Làm HBM tốn nhiều chỗ trên dây chuyền hơn RAM thường",
+      "Nhà máy dồn sức làm HBM nên RAM DDR5 và SSD bị thiếu, giá tăng",
+    ],
+    news: "huong-dan",
+    date: "2026-12-04",
+    title: "Chip nhớ HBM là gì và vì sao nó làm RAM, SSD đắt lên?",
+    summary: "Giải thích dễ hiểu về HBM, loại bộ nhớ trong máy chủ AI, và lý do cơn sốt AI kéo giá RAM, SSD máy tính lên cao suốt 2026.",
+    cover: "/home/m01.webp",
+    cta: { to: "/danh-muc?group=Linh%20ki%E1%BB%87n%20PC", label: "Xem linh kiện PC" },
+    products: [],
+    body: `Đọc tin về giá RAM, SSD năm 2026, bạn sẽ gặp chữ **HBM** rất nhiều. Đây là lý do chính khiến linh kiện máy tính đắt lên.
+
+## HBM là gì?
+- HBM (High Bandwidth Memory) là bộ nhớ có băng thông rất cao, dùng cho chip xử lý AI và card đồ hoạ cho máy chủ
+- Thay vì nằm trên thanh RAM cắm vào bo mạch, HBM gồm nhiều lớp chip nhớ **xếp chồng lên nhau** và đặt ngay sát chip xử lý
+- Nhờ vậy dữ liệu đi quãng đường rất ngắn, tốc độ truyền cao hơn nhiều lần RAM máy tính thông thường
+
+## Vì sao HBM làm RAM thường đắt lên?
+- HBM và RAM DDR5 đều làm từ cùng loại tấm wafer silicon trong nhà máy chip nhớ
+- Để làm ra cùng một dung lượng, HBM tốn nhiều diện tích wafer hơn DDR5 do cấu tạo xếp chồng phức tạp
+- HBM bán được giá cao cho các công ty AI, nên các hãng như Samsung, SK hynix, Micron ưu tiên làm HBM
+- Phần dây chuyền còn lại cho RAM máy tính, laptop, điện thoại ít đi, trong khi nhu cầu không giảm, nên giá tăng
+
+## SSD thì sao?
+- SSD dùng chip **NAND**, khác loại với RAM, nhưng trung tâm dữ liệu AI cũng mua rất nhiều SSD dung lượng lớn để lưu dữ liệu
+- Các hãng chip NAND cũng ưu tiên khách hàng máy chủ, nên SSD cho người dùng phổ thông bị đẩy giá lên trong năm 2026
+
+## Người dùng nên làm gì?
+- Mua đủ nhu cầu hiện tại, không cần chạy theo dung lượng quá lớn
+- Tận dụng nâng cấp: thêm RAM, thêm SSD cho máy đang dùng thường rẻ hơn mua máy mới
+- Theo dõi giá vài tuần trước khi mua món lớn, các đợt khuyến mãi cuối năm có thể giảm tốt
+
+Cần tư vấn nâng cấp máy, nhắn Hili qua Zalo kèm cấu hình hiện tại để được gợi ý phương án tiết kiệm nhất.
+
+## Nguồn tham khảo
+- Wikipedia (Thiếu hụt bộ nhớ toàn cầu 2025–nay), Wccftech, BISI, IntuitionLabs (cập nhật đến 12/2026)`,
+  },
   {
     slug: "top-5-ban-phim-co-duoi-1-5-trieu-cuoi-2026",
     // Bài dạng hình ảnh (ArticlePicks.jsx). Có trường này thì web không hiện points/pairs/table/body.
