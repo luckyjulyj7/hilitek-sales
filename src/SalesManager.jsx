@@ -15560,6 +15560,18 @@ function webHealth(p, web) {
   ];
 }
 const webMissing = (p) => webHealth(p).filter((h) => h.required && !h.ok);
+// Các loại thông tin còn thiếu, dùng cho bộ lọc "Thiếu thông tin" ở danh sách sản phẩm web.
+const WEB_GAPS = [
+  ["img", "ảnh", (p) => !(p.image || (p.web?.images || []).length)],
+  ["desc", "mô tả", (p) => !stripHtmlToText(p.web?.description || "").trim()],
+  ["specs", "thông số", (p) => !((p.web?.specsText || "").trim() || (p.web?.specs || []).length)],
+  ["cat", "danh mục web", (p) => !(p.web?.categories || []).length],
+  ["short", "mô tả ngắn", (p) => !(p.web?.shortDesc || "").trim()],
+  ["seo", "SEO riêng", (p) => !(p.web?.seoTitle || p.web?.seoDesc)],
+  ["price", "giá bán", (p) => !(Number(p.retailPrice) > 0)],
+  ["weight", "khối lượng", (p) => !(Number(p.weight) > 0)],
+  ["box", "kích thước hộp", (p) => !(Number(p.length) > 0 && Number(p.width) > 0 && Number(p.height) > 0)],
+];
 // Một nhóm phiên bản tính là một sản phẩm, khớp với cách hiển thị trong bảng.
 const webUnits = (products) => {
   const units = new Map();
@@ -15863,6 +15875,9 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
   const [filter, setFilter] = useState("all"); // all | on | off
   const [filterCategory, setFilterCategory] = useState("");
   const [filterBrand, setFilterBrand] = useState("");
+  // Lọc sản phẩm thiếu thông tin: chọn một hoặc nhiều loại, hiện sản phẩm thiếu BẤT KỲ loại đã chọn.
+  const [filterGaps, setFilterGaps] = useState(() => new Set());
+  const toggleGap = (k) => setFilterGaps((prev) => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const [showFilters, setShowFilters] = useState(false);
   // Lọc theo ngày ĐĂNG WEB (web.publishedAt) — dùng khi bấm cột "Mã đăng web" từ báo cáo "Tốc độ thêm mã sản phẩm mới".
   const [filterPublishedFrom, setFilterPublishedFrom] = useState("");
@@ -15874,7 +15889,7 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
   const [webPage, setWebPage] = useState(1);
   useEffect(() => {
     setWebPage(1);
-  }, [q, filter, filterCategory, filterBrand, filterPublishedFrom, filterPublishedTo]);
+  }, [q, filter, filterCategory, filterBrand, filterPublishedFrom, filterPublishedTo, filterGaps]);
 
   // Bấm "Sửa trên Website" từ bên "Sản phẩm & Tồn kho" -> vào thẳng trang sửa đúng sản phẩm đó.
   useEffect(() => {
@@ -15900,7 +15915,12 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
       : products.map((p) => p.brand).filter(Boolean);
     return [...new Set(source)].sort((a, b) => a.localeCompare(b, "vi"));
   }, [brands, products, filterCategory]);
-  const activeFilterCount = [filterCategory, filterBrand].filter(Boolean).length;
+  const activeFilterCount = [filterCategory, filterBrand].filter(Boolean).length + (filterGaps.size ? 1 : 0);
+  // Số sản phẩm (không tính dịch vụ) đang thiếu từng loại thông tin, hiện trên nút lọc.
+  const gapCounts = useMemo(() => {
+    const list = products.filter((p) => !p.isService);
+    return Object.fromEntries(WEB_GAPS.map(([k, , test]) => [k, list.filter(test).length]));
+  }, [products]);
 
   // Sản phẩm mới thêm luôn nằm CUỐI mảng products (thêm bằng cách nối vào cuối) — sắp theo vị trí
   // gốc GIẢM DẦN để sản phẩm mới tạo hiện lên ĐẦU danh sách. Nhóm phiên bản vẫn gộp đúng vì phần
@@ -15913,6 +15933,7 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
       .filter(({ p }) => (filter === "on" ? p.web?.published : filter === "off" ? !p.web?.published : filter === "missing" ? p.web?.published && webMissing(p).length > 0 : filter === "oos" ? unitOutOfStock(p) : true))
       .filter(({ p }) => !filterCategory || p.category === filterCategory)
       .filter(({ p }) => !filterBrand || p.brand === filterBrand)
+      .filter(({ p }) => !filterGaps.size || WEB_GAPS.some(([k, , test]) => filterGaps.has(k) && test(p)))
       .filter(({ p }) => {
         if (!filterPublishedFrom && !filterPublishedTo) return true;
         if (!p.web?.publishedAt) return false;
@@ -15925,7 +15946,7 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
       .filter(({ p }) => !kw || webSlugify(`${p.name} ${p.sku} ${p.code}`).includes(kw))
       .sort((a, b) => b.i - a.i)
       .map(({ p }) => p);
-  }, [products, q, filter, filterCategory, filterBrand, filterPublishedFrom, filterPublishedTo, unitOutOfStock]);
+  }, [products, q, filter, filterCategory, filterBrand, filterPublishedFrom, filterPublishedTo, unitOutOfStock, filterGaps]);
 
   // Gộp các phiên bản (variantGroupId) thành 1 dòng đại diện — dùng luôn làm đơn vị phân trang
   // (1 group = 1 dòng trong trang) để số dòng/trang không đổi khi mở/đóng 1 nhóm.
@@ -16071,6 +16092,23 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
               {brandOptions.map((b) => <option key={b} value={b}>{b}</option>)}
             </select>
           </label>
+          <div className="text-xs basis-full">
+            <span className="flex items-center gap-2 opacity-80 mb-1.5"><span className="opacity-75">Thiếu thông tin</span><span className="opacity-60">(chọn một hoặc nhiều, hiện sản phẩm thiếu bất kỳ mục đã chọn)</span>
+              {filterGaps.size > 0 && <button type="button" onClick={() => setFilterGaps(new Set())} className="underline" style={{ color: RUST }}>Bỏ chọn</button>}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {WEB_GAPS.map(([k, l]) => {
+                const on = filterGaps.has(k);
+                return (
+                  <button key={k} type="button" onClick={() => toggleGap(k)} aria-pressed={on}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition"
+                    style={{ border: `1px solid ${on ? INK : LINE}`, background: on ? "#EEF1FF" : "#fff", color: on ? INK : TEXT, boxShadow: on ? `inset 0 0 0 1px ${INK}` : "none" }}>
+                    {on && <Check size={12} />}Thiếu {l}
+                    <span className="rounded-full px-1.5 text-[11px] tabular-nums" style={{ background: gapCounts[k] ? "#FDECEC" : "#E7F6EC", color: gapCounts[k] ? RUST : FOREST }}>{gapCounts[k]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
