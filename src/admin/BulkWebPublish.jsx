@@ -230,41 +230,38 @@ export default function BulkWebPublish({ products, setProducts, currentUser, nor
     setFinal(`KET QUA: xong=${ok} loi=${bad} bo_qua=${plan.filter((r) => r.state === "skip").length} loi_truoc_khi_ghi=${plan.filter((r) => r.state === "error").length}${stopRef.current ? " (đã dừng giữa chừng)" : ""}${saved ? " — đã lưu lên máy chủ." : " — CHƯA xác nhận lưu xong, đợi vài giây rồi kiểm tra lại, đừng đóng trang."}`);
   };
 
-  const box = { background: "#fff", border: "1px solid #E5E7EB", borderRadius: 8, padding: 16 };
-  const btn = "px-3.5 py-2 text-sm rounded-md border";
+  const box = { background: "#fff", border: "1px solid #E5E7EB", borderRadius: 8, padding: "10px 12px" };
+  const btn = "px-3 py-1 text-xs rounded-md border";
+  const fi = "block w-full text-xs mt-0.5";
   return (
-    <div style={box} className="mb-4" id="bulk-web-publish">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="font-semibold">Đăng web hàng loạt</h3>
-        <button type="button" className="text-sm opacity-70" onClick={onClose} disabled={busy}>Đóng</button>
+    <div style={box} className="mb-3 text-sm" id="bulk-web-publish">
+      <div className="flex items-center justify-between mb-1.5">
+        <b>Đăng web hàng loạt <span className="font-normal text-xs" style={{ color: "#6B7280" }}>· chỉ điền phần web, không đổi giá/kho/nhóm/nhãn hiệu/NCC</span></b>
+        <button type="button" className="text-xs opacity-70" onClick={onClose} disabled={busy}>Đóng</button>
       </div>
-      <p className="text-sm mb-3" style={{ color: "#6B7280" }}>3 bước: (1) chọn file manifest .json, (2) chọn ảnh hoặc cả thư mục ảnh, (3) bấm Kiểm tra rồi Đăng. Chỉ điền phần web; không đổi giá, kho, nhóm hàng, nhãn hiệu, nhà cung cấp.</p>
-      <div className="grid md:grid-cols-3 gap-3 mb-3">
-        <label className="text-sm block">1. File manifest (.json)
-          <input id="bulk-manifest" type="file" accept=".json,application/json" disabled={busy} className="block w-full text-sm mt-1" onChange={(e) => { readManifest(e.target.files?.[0]); e.target.value = ""; }} />
-          <span className="text-xs" style={{ color: "#6B7280" }}>{manifestName || "chưa chọn"}</span>
+      <div className="grid grid-cols-3 gap-2 mb-1.5">
+        <label className="text-xs block">1. Manifest (.json)
+          <input id="bulk-manifest" type="file" accept=".json,application/json" disabled={busy} className={fi} onChange={(e) => { readManifest(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
-        <label className="text-sm block">2a. Chọn nhiều ảnh
-          <input id="bulk-images" type="file" accept="image/*" multiple disabled={busy} className="block w-full text-sm mt-1" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        <label className="text-xs block">2a. Nhiều ảnh
+          <input id="bulk-images" type="file" accept="image/*" multiple disabled={busy} className={fi} onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </label>
-        <label className="text-sm block">2b. Hoặc chọn cả thư mục ảnh
-          <input id="bulk-folder" type="file" webkitdirectory="" directory="" multiple disabled={busy} className="block w-full text-sm mt-1" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        <label className="text-xs block">2b. Cả thư mục ảnh
+          <input id="bulk-folder" type="file" webkitdirectory="" directory="" multiple disabled={busy} className={fi} onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </label>
       </div>
-      <p className="text-xs mb-3" style={{ color: "#6B7280" }}>Đã nhận {files.length} ảnh. {files.length > 0 && <button type="button" className="underline" disabled={busy} onClick={() => { setFiles([]); setRows(null); }}>Xoá danh sách ảnh</button>}</p>
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm mb-3">
-        <label><input type="checkbox" checked={opts.noPublish} disabled={busy} onChange={(e) => setOpts({ ...opts, noPublish: e.target.checked })} /> Chỉ điền nội dung, chưa bật Đăng web</label>
-        <label><input type="checkbox" checked={opts.replaceImages} disabled={busy} onChange={(e) => setOpts({ ...opts, replaceImages: e.target.checked })} /> Thay ảnh web đã có</label>
-        <label><input type="checkbox" checked={opts.overwrite} disabled={busy} onChange={(e) => setOpts({ ...opts, overwrite: e.target.checked })} /> Ghi đè cả mã đã đăng web</label>
-      </div>
-      <div className="flex gap-2 mb-3 flex-wrap">
-        <button type="button" id="bulk-check" className={btn} disabled={busy || !manifestText} onClick={check}>Kiểm tra (chạy thử, không ghi)</button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs mb-1.5">
+        <span style={{ color: "#6B7280" }}>{manifestName || "chưa chọn manifest"} · {files.length} ảnh {files.length > 0 && <button type="button" className="underline" disabled={busy} onClick={() => { setFiles([]); setRows(null); }}>xoá</button>}</span>
+        <label><input type="checkbox" checked={opts.noPublish} disabled={busy} onChange={(e) => setOpts({ ...opts, noPublish: e.target.checked })} /> Chưa bật Đăng web</label>
+        <label><input type="checkbox" checked={opts.replaceImages} disabled={busy} onChange={(e) => setOpts({ ...opts, replaceImages: e.target.checked })} /> Thay ảnh đã có</label>
+        <label><input type="checkbox" checked={opts.overwrite} disabled={busy} onChange={(e) => setOpts({ ...opts, overwrite: e.target.checked })} /> Ghi đè mã đã đăng</label>
+        <button type="button" id="bulk-check" className={btn} disabled={busy || !manifestText} onClick={check}>Kiểm tra (không ghi)</button>
         <button type="button" id="bulk-run" className={btn} style={{ background: "#111827", color: "#fff" }} disabled={busy || !manifestText || (rows && counts.ready === 0)} onClick={run}>Đăng {rows ? counts.ready + " mã" : ""}</button>
         {busy && <button type="button" className={btn} onClick={() => { stopRef.current = true; }}>Dừng</button>}
       </div>
-      {err && <p className="text-sm mb-2" style={{ color: "#B91C1C" }}>{err}</p>}
+      {err && <p className="text-xs mb-1" style={{ color: "#B91C1C" }}>{err}</p>}
       {rows && (
-        <p id="bulk-summary" className="text-sm mb-2">
+        <p id="bulk-summary" className="text-xs mb-1">
           Tổng {rows.length} mã: <b>{counts.ready}</b> sẽ ghi · <b>{counts.skip}</b> bỏ qua · <b style={{ color: counts.error ? "#B91C1C" : undefined }}>{counts.error}</b> lỗi
           {" "}(không tìm thấy mã: {counts.nf}; thiếu ảnh: {counts.missing}) {counts.ok > 0 && <> · <b>{counts.ok}</b> xong</>}
         </p>
@@ -275,9 +272,9 @@ export default function BulkWebPublish({ products, setProducts, currentUser, nor
           <p className="text-xs mt-1">{prog.done}/{prog.total} · {prog.cur}</p>
         </div>
       )}
-      {final && <p id="bulk-final" className="text-sm font-medium mb-2">{final}</p>}
+      {final && <p id="bulk-final" className="text-xs font-medium mb-1">{final}</p>}
       {rows && (
-        <div style={{ maxHeight: 360, overflow: "auto", border: "1px solid #E5E7EB", borderRadius: 6 }}>
+        <div style={{ maxHeight: 200, overflow: "auto", border: "1px solid #E5E7EB", borderRadius: 6 }}>
           <table className="w-full text-xs">
             <thead><tr style={{ background: "#F9FAFB" }}><th className="text-left p-1.5">Mã</th><th className="text-left p-1.5">Sản phẩm</th><th className="text-left p-1.5">Ảnh</th><th className="text-left p-1.5">Kết quả</th></tr></thead>
             <tbody>
