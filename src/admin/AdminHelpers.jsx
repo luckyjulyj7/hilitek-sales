@@ -189,7 +189,14 @@ export function ViewModeToggle({ value, onChange }) {
 }
 
 /* ---------- Danh sách kho dạng đơn giản: ảnh, tên, giá, tồn ---------- */
-export function SimpleStockList({ groups, productStats, displayImage, isAdmin, isCtv, onOpen, onIO, onEdit, onWeb, selectedIds, toggleSelect, onToggleAll, allSelected }) {
+export function SimpleStockList({ groups, productStats, displayImage, isAdmin, isCtv, onOpen, onIO, onEdit, onWeb, selectedIds, toggleSelect, onToggleAll, allSelected, seriesHits }) {
+  // Đang tìm theo số series: dòng phụ thay bằng series khớp (giữ 1 dòng để các hàng cao bằng nhau).
+  const hitLine = (p) => {
+    const h = seriesHits?.get(p.id);
+    if (!h?.length) return null;
+    const r = h[0];
+    return <span style={{ color: r.status === "Còn tồn" ? "#15803D" : "#6B7280", fontWeight: 600 }}>Series {r.serial} · {r.status === "Còn tồn" ? "Còn tồn" : `Đã xuất ${r.exportDoc || ""}`}{h.length > 1 ? ` · +${h.length - 1}` : ""}</span>;
+  };
   // Mỗi phiên bản là 1 dòng riêng cho dễ đọc (tên phiên bản đã có trong tên sản phẩm).
   const rows = groups.flatMap((g) => (g.type === "single" ? [g.p] : g.members));
   const stockOf = (p) => {
@@ -212,7 +219,7 @@ export function SimpleStockList({ groups, productStats, displayImage, isAdmin, i
     <DocList rows={rows} rowKey={(p) => p.id} onOpen={(p) => onOpen(p.id)} selected={selectedIds} onToggle={toggleSelect || undefined} onToggleAll={onToggleAll} allSelected={allSelected}
       empty="Không có sản phẩm nào."
       cols={[
-        { key: "prod", label: "Sản phẩm", w: "minmax(0,2.4fr)", cell: (p) => <span className="flex items-center gap-3 min-w-0"><Pic p={p} /><span className="min-w-0"><span className="nm" title={p.name}>{p.name}</span><small>{p.code}{p.sku ? ` · ${p.sku}` : ""}{p.category ? ` · ${p.category}` : ""}</small></span></span> },
+        { key: "prod", label: "Sản phẩm", w: "minmax(0,2.4fr)", cell: (p) => <span className="flex items-center gap-3 min-w-0"><Pic p={p} /><span className="min-w-0"><span className="nm" title={p.name}>{p.name}</span><small>{hitLine(p) || <>{p.code}{p.sku ? ` · ${p.sku}` : ""}{p.category ? ` · ${p.category}` : ""}</>}</small></span></span> },
         { key: "price", label: "Giá bán", w: "120px", align: "right", cell: (p) => <><span className="money">{p.retailPrice ? vnd(p.retailPrice) : "—"}</span>{isAdmin && p.costPrice ? <small>Nhập {vnd(p.costPrice)}</small> : null}</> },
         { key: "stock", label: "Tồn kho", w: "96px", align: "right", cell: (p) => { const s = stockOf(p); return <><span className="sk-n">{s.n}</span><small><Pill tone={s.tone}>{s.t}</Pill></small></>; } },
         { key: "web", label: "Web", w: "88px", cell: (p) => p.web?.published ? <span className="dl-pill soft p-green">Đang bán</span> : <span className="dl-pill soft p-gray">Chưa đăng</span> },
@@ -221,7 +228,7 @@ export function SimpleStockList({ groups, productStats, displayImage, isAdmin, i
       card={(p) => { const s = stockOf(p); return {
         title: <span className="flex items-center gap-2.5 min-w-0"><Pic p={p} /><span className="min-w-0 whitespace-normal leading-snug" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.name}</span></span>,
         side: <>{p.retailPrice ? vnd(p.retailPrice) : "—"}</>,
-        sub: <>{p.code}{p.sku ? ` · ${p.sku}` : ""}</>,
+        sub: hitLine(p) || <>{p.code}{p.sku ? ` · ${p.sku}` : ""}</>,
         meta: <><Pill tone={s.tone}>{s.t}{p.isService ? "" : ` · ${s.n}`}</Pill>{p.web?.published ? <span className="dl-pill soft p-green">Đang bán web</span> : <span className="dl-pill soft p-gray">Chưa đăng web</span>}</>,
       }; }} />
   );
