@@ -35,6 +35,7 @@ function webCatsWithGroups(menu, collections) {
 }
 import { uploadProductImage, uploadProductAudio, rehostExternalImage, toDirectImageUrl, trimLogo } from "./lib/mediaUpload.js";
 import { adminApi } from "./lib/adminApi.js";
+import BulkWebPublish from "./admin/BulkWebPublish.jsx";
 import { passwordProof } from "./lib/passwordProof.js";
 import { clearMainCache } from "./lib/storage.js";
 import { pointsForPhone, normalizePhone, DEFAULT_LOYALTY } from "./lib/loyalty.js";
@@ -3113,8 +3114,21 @@ function ProductsInventory({ products, setProducts, purchaseOrders, orders, addL
 
   // Sản phẩm mới thêm luôn nằm CUỐI mảng products (thêm bằng cách nối vào cuối) — đảo ngược lại
   // để sản phẩm mới tạo hiện lên ĐẦU danh sách, dễ thấy ngay sau khi thêm/tạo phiên bản.
+  // Tìm theo số series: gõ từ 3 ký tự, khớp bất kỳ đoạn nào (thường gõ 4–5 số cuối). Bỏ qua dấu cách, gạch nối.
+  const serialKey = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const seriesQ = serialKey(query);
+  const seriesHits = useMemo(() => {
+    const m = new Map();
+    if (seriesQ.length < 3) return m;
+    products.forEach((p) => {
+      if (!p.hasSeries || !Array.isArray(p.movements)) return;
+      const hit = seriesList(p).filter((r) => serialKey(r.serial).includes(seriesQ));
+      if (hit.length) m.set(p.id, hit);
+    });
+    return m;
+  }, [products, seriesQ]); // eslint-disable-line react-hooks/exhaustive-deps
   const filtered = products.filter(
-    (p) => [p.name, p.code, p.sku].some((v) => (v || "").toLowerCase().includes(query.trim().toLowerCase()))
+    (p) => ([p.name, p.code, p.sku].some((v) => (v || "").toLowerCase().includes(query.trim().toLowerCase())) || seriesHits.has(p.id))
       && (showServices || !p.isService)
       && (!filterCategory || p.category === filterCategory)
       && (!filterBrand || p.brand === filterBrand)
@@ -3735,7 +3749,7 @@ function ProductsInventory({ products, setProducts, purchaseOrders, orders, addL
       <div className="flex items-center gap-1.5 mb-3 flex-wrap">
         <div className="relative flex-1 min-w-[220px] max-w-md">
           <Search size={15} className="absolute left-2 top-1/2 -translate-y-1/2 opacity-60" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm theo mã VT, SKU hoặc tên…"
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm mã VT, SKU, tên hoặc số series (gõ 4–5 số cuối)…"
             className="w-full pl-7 pr-2 py-1.5 text-sm rounded-md border-2 outline-none" style={{ borderColor: INK, background: "#fff" }} />
         </div>
         <button onClick={() => setShowFilters((s) => !s)} className="flex items-center gap-1.5 text-sm px-3.5 py-1.5 rounded-md border shrink-0" style={{ borderColor: activeFilterCount ? INK : LINE, color: TEXT, background: showFilters ? PAPER : "#fff" }}>
@@ -3857,7 +3871,7 @@ function ProductsInventory({ products, setProducts, purchaseOrders, orders, addL
 
       {stockView === "simple" ? (
         <SimpleStockList groups={pagedProductGroups} productStats={productStats} displayImage={displayImage} isAdmin={isAdmin} isCtv={isCtv}
-          onOpen={openProductDetail} onIO={openIO} onEdit={openEdit} onWeb={goToWebProduct} selectedIds={selectedIds} toggleSelect={isAdmin ? toggleSelect : null} onToggleAll={toggleSelectAll} allSelected={pageAllSelected()} />
+          onOpen={openProductDetail} onIO={openIO} onEdit={openEdit} onWeb={goToWebProduct} selectedIds={selectedIds} toggleSelect={isAdmin ? toggleSelect : null} onToggleAll={toggleSelectAll} allSelected={pageAllSelected()} seriesHits={seriesHits} />
       ) : (
       <div className="rounded-md overflow-auto min-w-0" style={{ border: `1px solid ${LINE}`, background: "#fff", maxHeight: "calc(100vh - 220px)" }}>
         <table className="hili-rt hili-products w-full text-sm" style={{ minWidth: 940 }}>
@@ -3904,6 +3918,19 @@ function ProductsInventory({ products, setProducts, purchaseOrders, orders, addL
                           {p.variantAttrs && <span className="inline-block text-xs px-1.5 py-0.5 rounded-md font-medium" style={{ background: `${PURPLE}1A`, color: PURPLE }}>{Object.values(p.variantAttrs).join(" / ")}</span>}
                           {isAdmin && duplicateProductIds.has(p.id) && <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-md font-medium" style={{ background: `${RUST}1A`, color: RUST }}><AlertTriangle size={10} /> Nghi trùng</span>}
                         </div>
+                        {seriesHits.has(p.id) && (
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {seriesHits.get(p.id).slice(0, 4).map((r) => (
+                              <button key={r.serial + r.importDoc} type="button" onClick={() => openProductDetail(p.id)} title="Mở chi tiết sản phẩm để xem series"
+                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs" style={{ background: r.status === "Còn tồn" ? "#E7F6EC" : "#F3F4F6", border: `1px solid ${r.status === "Còn tồn" ? "#86C79A" : LINE}` }}>
+                                <Barcode size={11} style={{ color: INK }} />
+                                <b style={{ fontFamily: "'Inter', sans-serif", color: TEXT }}>{r.serial}</b>
+                                <span style={{ color: r.status === "Còn tồn" ? FOREST : "#6B7280" }}>{r.status === "Còn tồn" ? "Còn tồn" : `Đã xuất ${r.exportDoc || ""}`}</span>
+                              </button>
+                            ))}
+                            {seriesHits.get(p.id).length > 4 && <span className="text-xs opacity-60 self-center">+{seriesHits.get(p.id).length - 4} series khác</span>}
+                          </div>
+                        )}
                       </td>
                       <td className="px-2 py-3 opacity-70 whitespace-nowrap">{p.unit}</td>
                       {p.isService ? (
@@ -4090,7 +4117,10 @@ function ProductsInventory({ products, setProducts, purchaseOrders, orders, addL
       {/* Modal chi tiết sản phẩm — thông tin đầy đủ + danh sách series + lịch sử nhập/xuất */}
       {viewingProduct && (() => {
         const stats = productStats(viewingProduct);
-        const rows = viewingProduct.hasSeries ? seriesList(viewingProduct) : [];
+        const rowsAll = viewingProduct.hasSeries ? seriesList(viewingProduct) : [];
+        // Đang tìm theo series: đưa series khớp lên đầu và tô nổi bật.
+        const isHit = (r) => seriesQ.length >= 3 && serialKey(r.serial).includes(seriesQ);
+        const rows = [...rowsAll.filter(isHit), ...rowsAll.filter((r) => !isHit(r))];
         const priceHistory = viewingProduct.priceHistory || [];
         const galleryImgs = [
           ...[...new Set([...(viewingProduct.web?.images || []), viewingProduct.image, ...(viewingProduct.images || [])].filter(Boolean))].map((im, i) => ({ src: im, alt: `${viewingProduct.name} — ảnh ${i + 1}` })),
@@ -4266,7 +4296,7 @@ function ProductsInventory({ products, setProducts, purchaseOrders, orders, addL
                       </tr></thead>
                       <tbody>
                         {rows.map((r) => (
-                          <tr key={r.serial} style={{ borderTop: `1px solid ${LINE}` }}>
+                          <tr key={r.serial} style={{ borderTop: `1px solid ${LINE}`, background: isHit(r) ? "#FFF6CC" : undefined }}>
                             <td className="py-1.5 px-2" style={{ fontFamily: "'Inter', sans-serif" }}>{r.serial}</td>
                             <td className="py-1.5 px-2">{r.importDoc && goToDoc ? <button onClick={() => goToDoc(r.importDoc)} className="hover:underline" style={{ color: BLUE }}>{r.importDoc}</button> : (r.importDoc || "—")}</td>
                             <td className="py-1.5 px-2">{r.importDate}</td>
@@ -15828,6 +15858,7 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
     const src = webConfig && Array.isArray(webConfig.MENU) && webConfig.MENU.length ? webConfig.MENU : WEB_DEFAULT_MENU;
     return webCatsWithGroups(src, webConfig && webConfig.COLLECTIONS);
   }, [webConfig]);
+  const [bulkOpen, setBulkOpen] = useState(false); // công cụ "Đăng web hàng loạt"
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all"); // all | on | off
   const [filterCategory, setFilterCategory] = useState("");
@@ -15991,6 +16022,9 @@ function WebProducts({ products, setProducts, suppliers, categories, brands, cur
       <StartGuide id="webpost" title="Đăng sản phẩm lên web"
         steps={[["Tạo sản phẩm trong \"Sản phẩm & Tồn kho\".", "Có tên, giá bán, nhóm hàng."], ["Vào đây, lọc \"Chưa đăng\".", "Bấm vào sản phẩm cần đăng."], ["Thêm ảnh, mô tả, danh mục web.", "Ô nào thiếu sẽ có nhắc."], ["Bật công tắc đăng web (\"Đang bán trên web\") rồi Lưu.", "Khoảng 1 đến 5 phút sau web khách cập nhật."]]} />
       <ProductScreensNote where="web" />
+      {currentUser?.role === "admin" && (bulkOpen
+        ? <BulkWebPublish products={products} setProducts={setProducts} currentUser={currentUser} normalizeWeb={normalizeWeb} webSlugify={webSlugify} onClose={() => setBulkOpen(false)} />
+        : <div className="mb-3"><button type="button" onClick={() => setBulkOpen(true)} className="text-sm px-3.5 py-1.5 rounded-md border" style={{ borderColor: LINE, background: "#fff", color: TEXT }}>Đăng web hàng loạt (từ file)</button></div>)}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
         {[["all", "Tất cả", TEXT], ["on", "Đang bán", TEXT], ["off", "Chưa đăng", TEXT], ["missing", "Đang bán, thiếu nội dung", BRASS], ["oos", "Hết hàng vẫn hiện", RUST]].map(([id, label, color]) => (
           <button key={id} type="button" onClick={() => setFilter(id)} className="text-left px-4 py-3 rounded-lg" style={{ background: "#fff", border: `1px solid ${filter === id ? INK : LINE}`, boxShadow: filter === id ? `inset 0 0 0 1px ${INK}` : "none" }}>
@@ -18647,6 +18681,8 @@ export default function SalesManager() {
     pendingSaveRef.current = latestSnapshotRef.current !== snapshot; // có sửa mới thì timer kế tiếp sẽ lưu
   };
 
+  // Cho công cụ "Đăng web hàng loạt" biết đã lưu xong chưa.
+  useEffect(() => { window.__hiliSavePending = () => !!pendingSaveRef.current || !!savingRef.current; return () => { delete window.__hiliSavePending; }; }, []);
   // Còn thay đổi chưa lưu xong mà F5/đóng tab thì trình duyệt hỏi lại, tránh mất dữ liệu vừa nhập.
   useEffect(() => {
     const warn = (e) => { if (pendingSaveRef.current) { e.preventDefault(); e.returnValue = ""; } };
